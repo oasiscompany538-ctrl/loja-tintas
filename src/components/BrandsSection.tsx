@@ -17,7 +17,7 @@ export function BrandsSection() {
             Escolha a marca. Depois, a cor.
           </h2>
           <p className="max-w-[40ch] text-ink-soft">
-            Gire as latas com o dedo ou o mouse. Toque numa lata para abrir a cartela da marca e ver a tinta escorrer na parede.
+            Gire as latas com o dedo ou o mouse. Toque numa lata para abrir a cartela da marca e ver o rolo passar a cor na parede.
           </p>
         </div>
       </div>

@@ -7,7 +7,7 @@ import { config } from '../data/config'
 const BASE = import.meta.env.BASE_URL
 /**
  * end: quadro em que a tinta para. depth: até onde os escorridos chegam nesse quadro (fração da altura).
- * A imagem é desenhada subindo o necessário para os escorridos pararem logo acima do título.
+ * A imagem sobe e é achatada (SQUASH) para os escorridos pararem logo acima do título.
  */
 const DESKTOP = { dir: `${BASE}frames/desktop`, count: 120, end: 40, depth: 0.87 }
 const MOBILE = { dir: `${BASE}frames/mobile`, count: 60, end: 20, depth: 0.87 }
