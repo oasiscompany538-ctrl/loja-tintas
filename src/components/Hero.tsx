@@ -9,14 +9,12 @@ const BASE = import.meta.env.BASE_URL
  * end: quadro em que a tinta para. depth: até onde os escorridos chegam nesse quadro (fração da altura).
  * A imagem sobe e é achatada (SQUASH) para os escorridos pararem logo acima do título.
  */
-const DESKTOP = { dir: `${BASE}frames/desktop`, count: 120, end: 40, depth: 0.87 }
-const MOBILE = { dir: `${BASE}frames/mobile`, count: 60, end: 20, depth: 0.87 }
+const DESKTOP = { dir: `${BASE}frames/desktop`, end: 80, depth: 0.87 }
+const MOBILE = { dir: `${BASE}frames/mobile`, end: 80, depth: 0.87 }
 /** onde a tinta para, em fração da altura da tela */
 const STOP = 0.5
 /** achata um pouco a imagem na vertical: a faixa de tinta fica no topo e os escorridos param antes do título */
 const SQUASH = 0.8
-/** cor da parede no fim do vídeo, para completar embaixo */
-const WALL_BOTTOM = '#e3e4de'
 
 export function Hero() {
   const reduced = useReducedMotion()
@@ -31,6 +29,7 @@ export function Hero() {
     if (reduced) return
     const canvas = canvasRef.current!
     const ctx = canvas.getContext('2d', { alpha: false })!
+    ctx.imageSmoothingQuality = 'high'
     const mobile = window.matchMedia('(max-width: 767px), (orientation: portrait) and (max-width: 1024px)').matches
     const set = mobile ? MOBILE : DESKTOP
     const frames: Array<HTMLImageElement | null> = new Array(set.end + 1).fill(null)
@@ -46,6 +45,7 @@ export function Hero() {
       const h = canvas.clientHeight
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
+      ctx.imageSmoothingQuality = 'high'
       current = -1
       render()
     }
@@ -72,15 +72,10 @@ export function Hero() {
       const dx = (cw - dw) / 2
       // sobe a imagem para os escorridos pararem em STOP; o topo continua coberto de tinta
       const dy = Math.min(0, STOP * ch - set.depth * dh)
-      ctx.fillStyle = WALL_BOTTOM
-      ctx.fillRect(0, 0, cw, ch)
       ctx.drawImage(img, dx, dy, dw, dh)
-      // emenda suave entre o fim da imagem e a parede
-      const g = ctx.createLinearGradient(0, dy + dh - 40, 0, dy + dh)
-      g.addColorStop(0, 'rgba(227,228,222,0)')
-      g.addColorStop(1, WALL_BOTTOM)
-      ctx.fillStyle = g
-      ctx.fillRect(0, dy + dh - 40, cw, 41)
+      // abaixo da imagem: estica a última faixa dela, então a parede continua sem emenda
+      const below = ch - (dy + dh)
+      if (below > 0) ctx.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, dx, dy + dh - 1, dw, below + 1)
     }
 
     // Carrega o primeiro quadro antes, depois o resto em paralelo, com limite.
@@ -149,16 +144,19 @@ export function Hero() {
   return (
     <section ref={wrapRef} className="hero-wrap relative" aria-labelledby="hero-title">
       <div className="relative h-[100svh] overflow-hidden bg-wall">
-        <picture>
-          <source media="(max-width: 767px)" srcSet={`${BASE}media/hero-mobile.webp`} />
-          <img
-            src={`${BASE}media/hero.webp`}
-            alt=""
-            aria-hidden="true"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </picture>
+        {/* imagem parada só para quem pede menos movimento; os outros veem a tinta escorrer */}
+        {reduced && (
+          <picture>
+            <source media="(max-width: 767px)" srcSet={`${BASE}media/hero-mobile.webp`} />
+            <img
+              src={`${BASE}media/hero.webp`}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
+          </picture>
+        )}
         {!reduced && (
           <canvas
             ref={canvasRef}
@@ -167,14 +165,18 @@ export function Hero() {
           />
         )}
 
-        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col justify-between px-5 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[58%] md:pb-16">
+        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col justify-between px-5 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[53%] md:pb-14">
           <div ref={titleRef} className="will-change-transform">
-            <p className="mb-3 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-soft sm:text-xs">
-              {config.storeName} · {config.tagline}
-            </p>
+            <img
+              src={`${BASE}media/logo/legacy-tintas.svg`}
+              alt={`${config.storeName}: ${config.tagline}`}
+              width={1106}
+              height={274}
+              className="mb-4 h-auto w-[190px] sm:w-[260px] md:mb-4 md:w-[270px]"
+            />
             <h1
               id="hero-title"
-              className="font-display max-w-[14ch] text-[2.6rem] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink sm:text-6xl md:max-w-[18ch] md:text-7xl lg:text-[5.5rem]"
+              className="font-display max-w-[14ch] text-[2.6rem] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink sm:text-6xl md:max-w-[18ch] md:text-7xl lg:text-[4.75rem]"
             >
               A cor certa já na primeira demão.
             </h1>

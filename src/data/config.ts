@@ -3,9 +3,8 @@
  * Campos com "[PREENCHER]" aparecem assim no site até serem preenchidos.
  */
 export const config = {
-  /** Nome provisório da loja. Troque pelo nome real. */
-  storeName: 'Demão',
-  tagline: 'Tintas e cores',
+  storeName: 'Legacy Tintas',
+  tagline: 'Texturas · Cimento queimado · Pedras · Cores prontas',
 
   /**
    * WhatsApp que recebe os pedidos, só números, com DDI e DDD.
@@ -18,8 +17,8 @@ export const config = {
   /** Número de parcelas sem juros no cartão. */
   installments: 3,
 
-  /** Cor de destaque antes de o cliente escolher uma (laranja da tinta do topo). */
-  defaultAccent: '#d97015',
+  /** Cor de destaque antes de o cliente escolher uma (laranja da logo). */
+  defaultAccent: '#f68712',
 
   address: '[PREENCHER] Rua, número, bairro, cidade/UF',
   cnpj: '[PREENCHER]',

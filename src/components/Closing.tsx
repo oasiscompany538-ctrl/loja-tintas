@@ -105,7 +105,14 @@ export function Footer() {
   return (
     <footer className="bg-ink text-wall">
       <div className="mx-auto max-w-7xl px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-20 sm:px-8">
-        <p className="font-display text-6xl leading-none font-[420] tracking-[-0.03em] sm:text-8xl">{config.storeName}</p>
+        <img
+          src={`${import.meta.env.BASE_URL}media/logo/legacy-tintas-clara.svg`}
+          alt={`${config.storeName}: ${config.tagline}`}
+          width={1106}
+          height={274}
+          loading="lazy"
+          className="h-auto w-full max-w-[560px]"
+        />
         <div className="mt-12 grid gap-8 text-sm sm:grid-cols-2 md:grid-cols-4">
           <div>
             <p className="text-xs uppercase tracking-[0.16em] text-wall/60">Endereço</p>

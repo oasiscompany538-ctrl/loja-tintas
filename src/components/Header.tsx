@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { config } from '../data/config'
 import { useStore } from '../state/store'
 
@@ -11,6 +11,14 @@ const links = [
 export function Header() {
   const { count, openDrawer, scrollTo } = useStore()
   const [menu, setMenu] = useState(false)
+  // a logo do topo já aparece grande no início; a do cabeçalho surge depois dele
+  const [pastHero, setPastHero] = useState(false)
+  useEffect(() => {
+    const on = () => setPastHero(window.scrollY > window.innerHeight * 0.55)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault()
@@ -34,9 +42,12 @@ export function Header() {
             window.scrollTo({ top: 0 })
             scrollTo('#topo')
           }}
-          className="font-display pointer-events-auto inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-5 text-xl font-[480] tracking-[-0.01em]"
+          aria-label={`${config.storeName}: início`}
+          className={`inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-500 ${
+            pastHero ? 'pointer-events-auto visible opacity-100' : 'invisible -translate-y-2 opacity-0'
+          }`}
         >
-          {config.storeName}
+          <img src={`${import.meta.env.BASE_URL}media/logo/legacy-tintas-marca.svg`} alt="" width={960} height={218} className="h-7 w-auto" />
         </a>
 
         <nav aria-label="Principal" className="pointer-events-auto hidden rounded-full border border-line bg-wall px-2 md:block">
