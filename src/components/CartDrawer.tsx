@@ -100,7 +100,7 @@ export function CartDrawer() {
           {items.length === 0 ? (
             <div className="py-16 text-center">
               <p className="font-display text-2xl">O pedido está vazio.</p>
-              <p className="mt-2 text-sm text-ink-soft">Escolha uma cor na cartela ou um produto do catálogo.</p>
+              <p className="mt-2 text-sm text-ink-soft">Toque numa lata e escolha uma cor da cartela.</p>
             </div>
           ) : (
             <>

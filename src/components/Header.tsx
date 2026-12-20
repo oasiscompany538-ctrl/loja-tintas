@@ -4,7 +4,6 @@ import { useStore } from '../state/store'
 
 const links = [
   { href: '#marcas', label: 'Marcas e cores' },
-  { href: '#produtos', label: 'Produtos' },
   { href: '#calculadora', label: 'Calculadora' },
   { href: '#duvidas', label: 'Dúvidas' },
 ]

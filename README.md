@@ -14,14 +14,13 @@ npm run build    # gera dist/ para publicar em qualquer hospedagem estática
 | --- | --- |
 | `src/data/config.ts` | nome da loja, **número do WhatsApp**, desconto no PIX, parcelas, endereço, CNPJ e os campos `[PREENCHER]` |
 | `src/data/brands.ts` | marcas, preço base por lata (3,6 L e 18 L), acabamentos e as cartelas de 10 cores (nomes e códigos ilustrativos) |
-| `src/data/products.ts` | os 12 produtos, categorias e faixas de preço do filtro |
 | `src/data/content.ts` | perguntas frequentes |
 
 Todo preço parte de um único valor base: o PIX e o parcelado são calculados em `src/lib/price.ts`.
 
 ## Quadros da animação do topo
 
-Gerados de `tinta.mp4` com ffmpeg (120 quadros desktop, 60 recortados para celular):
+Gerados de `tinta.mp4` com ffmpeg (120 quadros desktop, 60 recortados para celular). A animação toca sozinha ao abrir o site e para no quadro 40 (desktop) / 20 (celular), definidos em `src/components/Hero.tsx`:
 
 ```bash
 ffmpeg -i tinta.mp4 -vf "select='not(mod(n\,2))',setpts=N/TB" -fps_mode vfr -c:v libwebp -quality 72 -start_number 0 public/frames/desktop/f%03d.webp

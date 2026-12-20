@@ -7,7 +7,7 @@ import { inkOn, isNearWall } from '../lib/color'
 import { formatBRL, priceInfo } from '../lib/price'
 import { prefersReducedMotion } from '../hooks/useReducedMotion'
 import { useStore } from '../state/store'
-import { DemoWall } from './DemoWall'
+import { RollerWall } from './RollerWall'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -224,7 +224,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
                 <p className="mt-4 text-xs text-ink-soft">Nomes e códigos ilustrativos, não são os oficiais da marca.</p>
 
                 <div className="mt-5">
-                  <DemoWall color={chosenHere?.color.hex ?? brand.signature} label={chosenHere ? chosenHere.color.name : brand.name} />
+                  <RollerWall color={chosenHere?.color.hex ?? brand.signature} label={chosenHere ? chosenHere.color.name : brand.name} />
                 </div>
               </div>
 

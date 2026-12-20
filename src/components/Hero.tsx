@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useStore } from '../state/store'
 import { config } from '../data/config'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const BASE = import.meta.env.BASE_URL
-const DESKTOP = { dir: `${BASE}frames/desktop`, count: 120 }
-const MOBILE = { dir: `${BASE}frames/mobile`, count: 60 }
-
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
-/** Mapeia p de [a,b] para [0,1]. */
-const range = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))
+/**
+ * end: quadro em que a tinta para. depth: até onde os escorridos chegam nesse quadro (fração da altura).
+ * A imagem é desenhada subindo o necessário para os escorridos pararem logo acima do título.
+ */
+const DESKTOP = { dir: `${BASE}frames/desktop`, count: 120, end: 40, depth: 0.87 }
+const MOBILE = { dir: `${BASE}frames/mobile`, count: 60, end: 20, depth: 0.87 }
+/** onde a tinta para, em fração da altura da tela */
+const STOP = 0.5
+/** achata um pouco a imagem na vertical: a faixa de tinta fica no topo e os escorridos param antes do título */
+const SQUASH = 0.8
+/** cor da parede no fim do vídeo, para completar embaixo */
+const WALL_BOTTOM = '#e3e4de'
 
 export function Hero() {
   const reduced = useReducedMotion()
@@ -22,21 +25,18 @@ export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
-  const cueRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     if (reduced) return
     const canvas = canvasRef.current!
-    const wrap = wrapRef.current!
     const ctx = canvas.getContext('2d', { alpha: false })!
     const mobile = window.matchMedia('(max-width: 767px), (orientation: portrait) and (max-width: 1024px)').matches
     const set = mobile ? MOBILE : DESKTOP
-    const frames: Array<HTMLImageElement | null> = new Array(set.count).fill(null)
+    const frames: Array<HTMLImageElement | null> = new Array(set.end + 1).fill(null)
     let cancelled = false
     let current = -1
-    let currentZoom = -1
-    let progress = 0
+    const play = { f: 0 }
 
     const src = (i: number) => `${set.dir}/f${String(i).padStart(3, '0')}.webp`
 
@@ -51,7 +51,7 @@ export function Hero() {
     }
 
     const nearestLoaded = (i: number) => {
-      for (let d = 0; d < set.count; d++) {
+      for (let d = 0; d <= set.end; d++) {
         if (frames[i - d]) return frames[i - d]
         if (frames[i + d]) return frames[i + d]
       }
@@ -59,23 +59,28 @@ export function Hero() {
     }
 
     function render() {
-      const idx = Math.round(progress * (set.count - 1))
-      // No fim, um zoom leve ancorado no topo esconde a faixa de parede que o vídeo deixa embaixo.
-      const zoomT = range(progress, 0.72, 1)
-      const zoom = 1 + 0.3 * zoomT * zoomT
-      if (idx === current && Math.abs(zoom - currentZoom) < 0.001) return
+      const idx = Math.round(play.f)
+      if (idx === current) return
       const img = nearestLoaded(idx)
       if (!img) return
       if (frames[idx]) current = idx
-      currentZoom = zoom
       const cw = canvas.width
       const ch = canvas.height
-      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * zoom
-      const dw = img.naturalWidth * s
-      const dh = img.naturalHeight * s
+      const sc = Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
+      const dw = img.naturalWidth * sc
+      const dh = img.naturalHeight * sc * SQUASH
       const dx = (cw - dw) / 2
-      const dy = ((ch - dh) / 2) * (1 - zoomT)
+      // sobe a imagem para os escorridos pararem em STOP; o topo continua coberto de tinta
+      const dy = Math.min(0, STOP * ch - set.depth * dh)
+      ctx.fillStyle = WALL_BOTTOM
+      ctx.fillRect(0, 0, cw, ch)
       ctx.drawImage(img, dx, dy, dw, dh)
+      // emenda suave entre o fim da imagem e a parede
+      const g = ctx.createLinearGradient(0, dy + dh - 40, 0, dy + dh)
+      g.addColorStop(0, 'rgba(227,228,222,0)')
+      g.addColorStop(1, WALL_BOTTOM)
+      ctx.fillStyle = g
+      ctx.fillRect(0, dy + dh - 40, cw, 41)
     }
 
     // Carrega o primeiro quadro antes, depois o resto em paralelo, com limite.
@@ -98,41 +103,30 @@ export function Hero() {
         img.onerror = () => resolve()
       })
 
-    ;(async () => {
-      await load(0)
-      const queue = Array.from({ length: set.count - 1 }, (_, k) => k + 1)
-      // ordem intercalada: quadros espalhados chegam cedo, o scroll fica utilizável rápido
-      queue.sort((a, b) => (a % 8) - (b % 8) || a - b)
-      const workers = Array.from({ length: 6 }, async () => {
-        while (queue.length && !cancelled) await load(queue.shift()!)
-      })
-      await Promise.all(workers)
-    })()
-
     const title = titleRef.current!
     const actions = actionsRef.current!
-    const cue = cueRef.current!
+    let tl: gsap.core.Timeline | null = null
 
-    const st = ScrollTrigger.create({
-      trigger: wrap,
-      start: 'top top',
-      // a animação termina quando a próxima seção começa a subir (ela sobe no último 100svh)
-      end: () => `+=${Math.max(1, wrap.offsetHeight - window.innerHeight * 2)}`,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        progress = self.progress
-        render()
-        // A tinta passa de 62% da altura por volta de 15% do scroll: o texto some antes.
-        const t = range(progress, 0.03, 0.13)
-        title.style.opacity = String(1 - t)
-        title.style.transform = `translate3d(0, ${t * -24}px, 0)`
-        const a = range(progress, 0.09, 0.2)
-        actions.style.opacity = String(1 - a)
-        actions.style.transform = `translate3d(0, ${a * -16}px, 0)`
-        actions.style.visibility = a >= 1 ? 'hidden' : 'visible'
-        cue.style.opacity = String(1 - range(progress, 0, 0.05))
-      },
-    })
+    // o texto entra já; a tinta escorre sozinha assim que os quadros chegam
+    const intro = gsap.timeline()
+    intro.fromTo(title, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, 0.2)
+    intro.fromTo(actions, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.45)
+    const start = () => {
+      if (cancelled) return
+      tl = gsap.timeline()
+      tl.to(play, { f: set.end, duration: 3.4, ease: 'power2.out', onUpdate: render })
+    }
+
+    ;(async () => {
+      await load(0)
+      const rest = Array.from({ length: set.end }, (_, k) => k + 1)
+      const workers = Array.from({ length: 6 }, async () => {
+        while (rest.length && !cancelled) await load(rest.shift()!)
+      })
+      // espera no máximo 1,5 s pelos quadros; os que faltarem usam o vizinho carregado
+      await Promise.race([Promise.all(workers), new Promise((r) => setTimeout(r, 1500))])
+      start()
+    })()
 
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
@@ -140,7 +134,9 @@ export function Hero() {
 
     return () => {
       cancelled = true
-      st.kill()
+      tl?.kill()
+      intro.kill()
+      gsap.set([title, actions], { clearProps: 'opacity,transform' })
       ro.disconnect()
     }
   }, [reduced])
@@ -152,7 +148,7 @@ export function Hero() {
 
   return (
     <section ref={wrapRef} className="hero-wrap relative" aria-labelledby="hero-title">
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-wall">
+      <div className="relative h-[100svh] overflow-hidden bg-wall">
         <picture>
           <source media="(max-width: 767px)" srcSet={`${BASE}media/hero-mobile.webp`} />
           <img
@@ -171,7 +167,7 @@ export function Hero() {
           />
         )}
 
-        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col justify-between px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[58%] md:pb-10">
+        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col justify-between px-5 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[58%] md:pb-16">
           <div ref={titleRef} className="will-change-transform">
             <p className="mb-3 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-soft sm:text-xs">
               {config.storeName} · {config.tagline}
@@ -197,26 +193,16 @@ export function Hero() {
                 Escolher a cor
               </a>
               <a
-                href="#produtos"
-                onClick={(e) => go(e, '#produtos')}
+                href="#calculadora"
+                onClick={(e) => go(e, '#calculadora')}
                 className="inline-flex min-h-12 items-center rounded-full border border-ink/25 bg-wall px-6 text-[0.95rem] font-medium text-ink hover:border-ink/60"
               >
-                Ver produtos
+                Calcular a tinta
               </a>
             </div>
           </div>
         </div>
 
-        {!reduced && (
-          <div
-            ref={cueRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-5 top-[56%] hidden items-center gap-2 text-[0.7rem] uppercase tracking-[0.2em] text-ink-soft md:right-8 md:top-[58%] md:flex"
-          >
-            <span className="inline-block h-8 w-px origin-top animate-pulse bg-ink/40" />
-            Role para pintar
-          </div>
-        )}
       </div>
     </section>
   )

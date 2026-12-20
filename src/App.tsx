@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { BrandsSection } from './components/BrandsSection'
-import { Products } from './components/Products'
 import { Calculator } from './components/Calculator'
 import { Faq, Footer, Services } from './components/Closing'
 import { CartDrawer } from './components/CartDrawer'
@@ -45,7 +44,6 @@ export default function App() {
       <main id="topo">
         <Hero />
         <BrandsSection />
-        <Products />
         <Calculator />
         <Services />
         <Faq />

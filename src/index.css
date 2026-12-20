@@ -81,17 +81,12 @@ body {
   font-variation-settings: 'SOFT' 50, 'WONK' 0;
 }
 
-/* Topo: altura do trecho controlado pelo scroll */
+/* Topo: uma tela; a seção seguinte sobe um pouco sobre ela */
 .hero-wrap {
-  height: 360svh;
+  height: 100svh;
 }
 .after-hero {
-  margin-top: -100svh;
-}
-@media (max-width: 767px) {
-  .hero-wrap {
-    height: 300svh;
-  }
+  margin-top: -2rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-wrap {
