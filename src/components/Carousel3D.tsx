@@ -19,7 +19,7 @@ const wrapIndex = (i: number) => ((i % N) + N) % N
  * Carrossel de latas em anel 3D: as latas giram em volta de um eixo vertical,
  * as do fundo ficam menores, mais altas e mais escuras; a da frente é a escolhida.
  */
-export function Carousel3D() {
+export function Carousel3D({ onOpen }: { onOpen: () => void }) {
   const { selection, select } = useStore()
   const reduced = useReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
@@ -30,6 +30,8 @@ export function Carousel3D() {
   // estado da animação fora do React (60 fps sem re-render)
   const anim = useRef({ rot: index * STEP, intro: 0, spinning: true, hover: false, visible: false, dragging: false })
   const tween = useRef<gsap.core.Tween | null>(null)
+  // quanto cada lata está "pulando" para frente (0 parada, 1 no alto)
+  const hops = useRef(brands.map(() => ({ v: 0 })))
   const [spinning, setSpinning] = useState(true)
   const [front, setFront] = useState(index)
 
@@ -53,17 +55,21 @@ export function Carousel3D() {
       const s = Math.sin(th)
       const c = Math.cos(th)
       const t = (c + 1) / 2 // 1 frente, 0 fundo
-      const scale = (0.42 + 0.58 * t ** 1.4) * (0.6 + 0.4 * intro)
+      const h = hops.current[i].v
+      const scale = (0.42 + 0.58 * t ** 1.4) * (0.6 + 0.4 * intro) * (1 + 0.1 * h)
       const x = s * R
-      const y = -(1 - t) * lift
+      const y = -(1 - t) * lift - h * (mobile ? 18 : 34) * (0.5 + 0.5 * t)
       // a lata vira levemente conforme anda no anel: dá a sensação de volume
       const turn = -s * 28
-      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotateY(${turn.toFixed(2)}deg)`
-      el.style.zIndex = String(Math.round(t * 100))
-      el.style.filter = `brightness(${(0.8 + 0.2 * t).toFixed(3)}) saturate(${(0.75 + 0.25 * t).toFixed(3)})`
+      // ao pular, a lata se inclina para frente (em direção a quem olha)
+      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotateY(${(turn * (1 - 0.6 * h)).toFixed(2)}deg) rotateX(${(-9 * h).toFixed(2)}deg)`
+      el.style.zIndex = String(Math.round(t * 100) + (h > 0.05 ? 1 : 0))
+      el.style.filter = `brightness(${(0.8 + 0.2 * t + 0.06 * h).toFixed(3)}) saturate(${(0.75 + 0.25 * t + 0.1 * h).toFixed(3)})`
       el.style.opacity = String(Math.min(1, intro * 1.6))
-      sh.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, 0) scale(${(scale * 1.05).toFixed(4)}, ${(scale * 0.8).toFixed(4)})`
-      sh.style.opacity = String((0.35 + 0.65 * t) * intro)
+      // a sombra fica no chão e encolhe enquanto a lata está no ar
+      const shY = -(1 - t) * lift
+      sh.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${shY.toFixed(1)}px, 0) scale(${(scale * 1.05 * (1 - 0.25 * h)).toFixed(4)}, ${(scale * 0.8 * (1 - 0.25 * h)).toFixed(4)})`
+      sh.style.opacity = String((0.35 + 0.65 * t) * intro * (1 - 0.45 * h))
       sh.style.zIndex = String(Math.round(t * 100) - 1)
       if (c > bestC) {
         bestC = c
@@ -201,6 +207,28 @@ export function Carousel3D() {
     }
   }
 
+  const hopIn = (i: number) => {
+    if (prefersReducedMotion()) return
+    gsap.to(hops.current[i], { v: 1, duration: 0.55, ease: 'back.out(3.2)', overwrite: true })
+  }
+  const hopOut = (i: number) => {
+    gsap.to(hops.current[i], { v: 0, duration: 0.45, ease: 'power2.out', overwrite: true })
+  }
+  /** pulinho rápido (toque no celular, ou ao abrir pelo teclado) */
+  const hopPulse = (i: number) => {
+    if (prefersReducedMotion()) return
+    gsap
+      .timeline({ overwrite: true })
+      .to(hops.current[i], { v: 1, duration: 0.22, ease: 'power2.out' })
+      .to(hops.current[i], { v: 0, duration: 0.5, ease: 'bounce.out' })
+  }
+  const openCan = (i: number, e: React.MouseEvent) => {
+    goTo(i)
+    // mouse em cima já está pulando; no toque damos o pulinho
+    if (hops.current[i].v < 0.5 || e.detail === 0) hopPulse(i)
+    onOpen()
+  }
+
   const toggleSpin = () => {
     const a = anim.current
     a.spinning = !a.spinning
@@ -251,11 +279,16 @@ export function Carousel3D() {
               type="button"
               role="radio"
               aria-checked={active}
-              aria-label={b.name}
+              aria-label={`${b.name}: ver cores`}
               tabIndex={active ? 0 : -1}
-              onClick={() => goTo(i)}
+              onClick={(e) => openCan(i, e)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && hopIn(i)}
+              onPointerLeave={() => hopOut(i)}
+              onFocus={() => hopIn(i)}
+              onBlur={() => hopOut(i)}
+              aria-haspopup="dialog"
               draggable={false}
-              className="absolute bottom-[8%] left-1/2 w-[160px] origin-bottom rounded-3xl will-change-transform [container-type:inline-size] [transform-style:preserve-3d] sm:w-[220px] md:bottom-[7%] md:w-[300px]"
+              className="absolute bottom-[8%] left-1/2 w-[160px] origin-bottom cursor-pointer rounded-3xl will-change-transform [container-type:inline-size] [transform-style:preserve-3d] sm:w-[220px] md:bottom-[7%] md:w-[300px]"
             >
               <img
                 src={`${BASE}media/latas/lata-${b.id}.webp`}
@@ -309,12 +342,17 @@ export function Carousel3D() {
             )}
           </button>
         )}
-        <span className="hidden items-center gap-2 text-sm text-ink-soft sm:inline-flex" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="size-4">
-            <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Arraste para girar
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            hopPulse(index)
+            onOpen()
+          }}
+          aria-haspopup="dialog"
+          className="order-first inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-ink/80 bg-accent px-6 text-sm font-medium text-accent-ink transition-[background-color,color] duration-700 sm:order-none sm:w-auto"
+        >
+          Ver cores da {brands[index].name}
+        </button>
         <button
           type="button"
           onClick={() => goTo(index + 1)}
