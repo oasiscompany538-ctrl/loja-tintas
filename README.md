@@ -18,12 +18,18 @@ npm run build    # gera dist/ para publicar em qualquer hospedagem estática
 
 Todo preço parte de um único valor base: o PIX e o parcelado são calculados em `src/lib/price.ts`.
 
-## Quadros da animação do topo
+## Vídeo do topo
 
-São os 81 primeiros quadros de `tinta.mp4` (até a tinta chegar ao ponto onde para), melhorados com um script Python/OpenCV:
-redução de ruído de compressão, ampliação 2x com rede neural (FSRCNN), nitidez nas bordas, cor da tinta mais viva,
-parede alisada e a borda de baixo suavizada. Saem em 2560×1440 (computador) e 1080×1440 (celular, recorte central), WebP.
-A animação toca sozinha ao abrir o site; os ajustes de onde a tinta para ficam em `src/components/Hero.tsx`.
+`public/media/tinta-desktop.{mp4,webm}` e `tinta-mobile.{mp4,webm}` são os primeiros 3,4 s de `tinta.mp4`
+(até a tinta chegar ao ponto onde para), tratados assim:
+
+1. de 24 para 60 quadros por segundo, com interpolação de movimento do FFmpeg (`minterpolate`);
+2. cada quadro melhorado com Python/OpenCV: redução de ruído de compressão, ampliação 2x com rede neural
+   (FSRCNN), nitidez nas bordas, cor da tinta mais viva, parede alisada e a borda de baixo suavizada;
+3. codificados em H.264 (MP4) e VP9 (WebM), 2560×1440 no computador e 1080×1440 no celular (recorte central).
+
+O navegador toca o vídeo sozinho ao abrir o site, sem som. Onde a tinta para fica em `src/components/Hero.tsx`.
+Se o aparelho bloquear a reprodução automática (modo de economia), aparece o último quadro.
 
 `public/media/hero.webp` e `hero-mobile.webp` são a imagem parada mostrada com "reduzir movimento" ativado.
 

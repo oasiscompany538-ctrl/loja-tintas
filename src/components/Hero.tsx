@@ -6,130 +6,111 @@ import { config } from '../data/config'
 
 const BASE = import.meta.env.BASE_URL
 /**
- * end: quadro em que a tinta para. depth: até onde os escorridos chegam nesse quadro (fração da altura).
- * A imagem sobe e é achatada (SQUASH) para os escorridos pararem logo acima do título.
+ * Vídeo da tinta a 60 quadros por segundo (interpolado do original de 24 e ampliado 2x).
+ * depth: até onde os escorridos chegam no último quadro (fração da altura do vídeo).
  */
-const DESKTOP = { dir: `${BASE}frames/desktop`, end: 80, depth: 0.87 }
-const MOBILE = { dir: `${BASE}frames/mobile`, end: 80, depth: 0.87 }
+const DESKTOP = { name: 'tinta-desktop', depth: 0.87 }
+const MOBILE = { name: 'tinta-mobile', depth: 0.87 }
 /** onde a tinta para, em fração da altura da tela */
 const STOP = 0.5
-/** achata um pouco a imagem na vertical: a faixa de tinta fica no topo e os escorridos param antes do título */
+/** achata um pouco o vídeo na vertical: a faixa de tinta fica no topo e os escorridos param antes do título */
 const SQUASH = 0.8
 
 export function Hero() {
   const reduced = useReducedMotion()
   const { scrollTo } = useStore()
   const wrapRef = useRef<HTMLElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const stripRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     if (reduced) return
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext('2d', { alpha: false })!
-    ctx.imageSmoothingQuality = 'high'
+    const stage = stageRef.current!
+    const video = videoRef.current!
+    const strip = stripRef.current!
     const mobile = window.matchMedia('(max-width: 767px), (orientation: portrait) and (max-width: 1024px)').matches
     const set = mobile ? MOBILE : DESKTOP
-    const frames: Array<HTMLImageElement | null> = new Array(set.end + 1).fill(null)
+    // H.264 onde houver (Safari, Chrome, Edge); VP9 nos outros
+    const mp4 = video.canPlayType('video/mp4; codecs="avc1.640033"') !== ''
+    video.src = `${BASE}media/${set.name}.${mp4 ? 'mp4' : 'webm'}`
     let cancelled = false
-    let current = -1
-    const play = { f: 0 }
 
-    const src = (i: number) => `${set.dir}/f${String(i).padStart(3, '0')}.webp`
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = canvas.clientWidth
-      const h = canvas.clientHeight
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
-      ctx.imageSmoothingQuality = 'high'
-      current = -1
-      render()
-    }
-
-    const nearestLoaded = (i: number) => {
-      for (let d = 0; d <= set.end; d++) {
-        if (frames[i - d]) return frames[i - d]
-        if (frames[i + d]) return frames[i + d]
-      }
-      return null
-    }
-
-    function render() {
-      const idx = Math.round(play.f)
-      if (idx === current) return
-      const img = nearestLoaded(idx)
-      if (!img) return
-      if (frames[idx]) current = idx
-      const cw = canvas.width
-      const ch = canvas.height
-      const sc = Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
-      const dw = img.naturalWidth * sc
-      const dh = img.naturalHeight * sc * SQUASH
+    // posiciona o vídeo: cobre a largura, sobe para os escorridos pararem em STOP
+    const layout = () => {
+      const vw = video.videoWidth
+      const vh = video.videoHeight
+      if (!vw) return
+      const cw = stage.clientWidth
+      const ch = stage.clientHeight
+      const sc = Math.max(cw / vw, ch / vh)
+      const dw = vw * sc
+      const dh = vh * sc * SQUASH
       const dx = (cw - dw) / 2
-      // sobe a imagem para os escorridos pararem em STOP; o topo continua coberto de tinta
       const dy = Math.min(0, STOP * ch - set.depth * dh)
-      ctx.drawImage(img, dx, dy, dw, dh)
-      // abaixo da imagem: estica a última faixa dela, então a parede continua sem emenda
-      const below = ch - (dy + dh)
-      if (below > 0) ctx.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, dx, dy + dh - 1, dw, below + 1)
+      Object.assign(video.style, { left: `${dx}px`, top: `${dy}px`, width: `${dw}px`, height: `${dh}px` })
+      // abaixo do vídeo: a última faixa dele esticada, então a parede continua sem emenda
+      const below = Math.max(0, ch - (dy + dh))
+      Object.assign(strip.style, { left: `${dx}px`, top: `${dy + dh - 1}px`, width: `${dw}px`, height: `${below + 2}px` })
     }
 
-    // Carrega o primeiro quadro antes, depois o resto em paralelo, com limite.
-    const load = (i: number) =>
-      new Promise<void>((resolve) => {
-        const img = new Image()
-        img.decoding = 'async'
-        img.src = src(i)
-        img.onload = () => {
-          ;(img.decode ? img.decode() : Promise.resolve())
-            .catch(() => {})
-            .finally(() => {
-              if (cancelled) return resolve()
-              frames[i] = img
-              if (i === 0) setReady(true)
-              render()
-              resolve()
-            })
-        }
-        img.onerror = () => resolve()
-      })
+    const paintStrip = () => {
+      const vw = video.videoWidth
+      const vh = video.videoHeight
+      if (!vw) return
+      strip.width = vw
+      strip.height = 2
+      strip.getContext('2d')!.drawImage(video, 0, vh - 2, vw, 2, 0, 0, vw, 2)
+    }
 
     const title = titleRef.current!
     const actions = actionsRef.current!
-    let tl: gsap.core.Timeline | null = null
-
-    // o texto entra já; a tinta escorre sozinha assim que os quadros chegam
+    // o texto entra já; a tinta escorre sozinha assim que o vídeo chega
     const intro = gsap.timeline()
     intro.fromTo(title, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, 0.2)
     intro.fromTo(actions, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.45)
-    const start = () => {
+
+    const onMeta = () => layout()
+    const onData = () => {
       if (cancelled) return
-      tl = gsap.timeline()
-      tl.to(play, { f: set.end, duration: 3.4, ease: 'power2.out', onUpdate: render })
+      layout()
+      paintStrip()
+      setReady(true)
     }
+    // se o navegador não deixar tocar sozinho (modo de economia), mostra a tinta já escorrida
+    const showEnd = () => {
+      const go = () => (video.currentTime = Math.max(0, video.duration - 0.05))
+      if (video.readyState >= 1) go()
+      else video.addEventListener('loadedmetadata', go, { once: true })
+    }
+    let started = false
+    const start = () => {
+      if (cancelled || started) return
+      started = true
+      video.play().catch(showEnd)
+    }
+    video.addEventListener('loadedmetadata', onMeta)
+    video.addEventListener('loadeddata', onData)
+    video.addEventListener('ended', paintStrip)
+    video.addEventListener('canplaythrough', start, { once: true })
+    // espera o vídeo carregar inteiro, no máximo 2,5 s
+    const timer = window.setTimeout(start, 2500)
+    video.load()
 
-    ;(async () => {
-      await load(0)
-      const rest = Array.from({ length: set.end }, (_, k) => k + 1)
-      const workers = Array.from({ length: 6 }, async () => {
-        while (rest.length && !cancelled) await load(rest.shift()!)
-      })
-      // espera no máximo 1,5 s pelos quadros; os que faltarem usam o vizinho carregado
-      await Promise.race([Promise.all(workers), new Promise((r) => setTimeout(r, 1500))])
-      start()
-    })()
-
-    const ro = new ResizeObserver(resize)
-    ro.observe(canvas)
-    resize()
+    const ro = new ResizeObserver(layout)
+    ro.observe(stage)
 
     return () => {
       cancelled = true
-      tl?.kill()
+      window.clearTimeout(timer)
+      video.removeEventListener('loadedmetadata', onMeta)
+      video.removeEventListener('loadeddata', onData)
+      video.removeEventListener('ended', paintStrip)
+      video.removeEventListener('canplaythrough', start)
+      video.pause()
       intro.kill()
       gsap.set([title, actions], { clearProps: 'opacity,transform' })
       ro.disconnect()
@@ -158,15 +139,26 @@ export function Hero() {
           </picture>
         )}
         {!reduced && (
-          <canvas
-            ref={canvasRef}
+          <div
+            ref={stageRef}
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full transition-opacity duration-base ${ready ? 'opacity-100' : 'opacity-0'}`}
-          />
+            className={`absolute inset-0 transition-opacity duration-base ${ready ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <canvas ref={stripRef} className="absolute" />
+            <video
+              ref={videoRef}
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              disableRemotePlayback
+              className="absolute max-w-none object-fill"
+            />
+          </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col justify-between px-5 pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[53%] md:pb-14">
-          <div ref={titleRef} className="will-change-transform">
+        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col items-center justify-between px-5 text-center pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[53%] md:pb-14">
+          <div ref={titleRef} className="flex flex-col items-center will-change-transform">
             <img
               src={`${BASE}media/logo/legacy-tintas.svg`}
               alt={`${config.storeName}: ${config.tagline}`}
@@ -176,17 +168,17 @@ export function Hero() {
             />
             <h1
               id="hero-title"
-              className="font-display max-w-[14ch] text-[2.6rem] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink sm:text-6xl md:max-w-[18ch] md:text-7xl lg:text-[4.75rem]"
+              className="font-display mx-auto max-w-[14ch] text-[2.6rem] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink sm:text-6xl md:max-w-[18ch] md:text-7xl lg:text-[4.75rem]"
             >
               A cor certa já na primeira demão.
             </h1>
           </div>
 
-          <div ref={actionsRef} className="flex flex-col gap-4 will-change-transform sm:flex-row sm:items-end sm:justify-between">
+          <div ref={actionsRef} className="flex flex-col items-center gap-5 will-change-transform">
             <p className="max-w-[38ch] text-[0.95rem] leading-snug text-ink-soft sm:text-base">
               Seis marcas, cartelas completas e o pedido fechado pelo WhatsApp, sem cadastro.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <a
                 href="#marcas"
                 onClick={(e) => go(e, '#marcas')}
