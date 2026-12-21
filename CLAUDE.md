@@ -1,0 +1,11 @@
+# Legacy Tintas: instruções para o Claude
+
+## Sites e interfaces: usar as skills de design
+
+Sempre que for criar ou refazer um site, landing page ou qualquer interface:
+
+1. Antes de escrever código, rode a skill `frontend-design:frontend-design` para definir a direção visual.
+2. Rode a skill `design:design-system` para definir e documentar a base visual (cores, tipografia,
+   espaçamentos, componentes) antes de montar as telas.
+3. Ao terminar, rode `design:design-system` de novo para auditar o que foi feito e corrigir inconsistências.
+4. Em qualquer tarefa, confira a lista de skills disponíveis antes de começar: se alguma serve, use.
