@@ -314,7 +314,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
           type="button"
           onClick={() => goTo(index - 1)}
           aria-label="Marca anterior"
-          className="grid size-12 place-items-center rounded-full border border-ink/25 hover:border-ink/70"
+          className="btn-icon"
         >
           <Arrow dir="left" />
         </button>
@@ -323,7 +323,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
             type="button"
             onClick={toggleSpin}
             aria-pressed={!spinning}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/25 px-5 text-sm hover:border-ink/70"
+            className="btn btn-secondary px-5 font-normal"
           >
             {spinning ? (
               <>
@@ -349,7 +349,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
             onOpen()
           }}
           aria-haspopup="dialog"
-          className="order-first inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-ink/80 bg-accent px-6 text-sm font-medium text-accent-ink transition-[background-color,color] duration-700 sm:order-none sm:w-auto"
+          className="btn btn-primary order-first w-full sm:order-none sm:w-auto"
         >
           Ver cores da {brands[index].name}
         </button>
@@ -357,7 +357,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
           type="button"
           onClick={() => goTo(index + 1)}
           aria-label="Próxima marca"
-          className="grid size-12 place-items-center rounded-full border border-ink/25 hover:border-ink/70"
+          className="btn-icon"
         >
           <Arrow dir="right" />
         </button>
@@ -373,7 +373,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
               type="button"
               aria-pressed={on}
               onClick={() => goTo(i)}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm uppercase tracking-[0.06em] transition-[background-color,color,border-color] duration-500 ${
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm uppercase tracking-[0.06em] transition-[background-color,color,border-color] duration-base ${
                 on ? 'border-ink/80 bg-accent text-accent-ink' : 'border-ink/20 hover:border-ink/60'
               }`}
             >

@@ -161,7 +161,7 @@ export function Hero() {
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full transition-opacity duration-base ${ready ? 'opacity-100' : 'opacity-0'}`}
           />
         )}
 
@@ -190,14 +190,14 @@ export function Hero() {
               <a
                 href="#marcas"
                 onClick={(e) => go(e, '#marcas')}
-                className="inline-flex min-h-12 items-center rounded-full border border-ink/80 bg-accent px-6 text-[0.95rem] font-medium text-accent-ink transition-[background-color,color] duration-700"
+                className="btn btn-primary"
               >
                 Escolher a cor
               </a>
               <a
                 href="#calculadora"
                 onClick={(e) => go(e, '#calculadora')}
-                className="inline-flex min-h-12 items-center rounded-full border border-ink/25 bg-wall px-6 text-[0.95rem] font-medium text-ink hover:border-ink/60"
+                className="btn btn-secondary bg-wall"
               >
                 Calcular a tinta
               </a>

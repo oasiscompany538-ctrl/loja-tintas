@@ -3,7 +3,7 @@
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d97015;
+  initial-value: #f68712;
 }
 @property --accent-ink {
   syntax: '<color>';
@@ -27,17 +27,125 @@
   --color-accent-text: var(--accent-text);
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Marca (laranja do logo) e tons da parede da cartela */
+  --color-brand: #f68712;
+  --color-wall-soft: #ecece6;
+  --color-wall-light: #efefea;
+  --color-wall-mid: #e2e2dc;
+  --color-floor: #d6d6cf;
+  --color-steel: #8a8a84;
+
+  /* Raios: pill (rounded-full) para ações, field para campos, card e sheet para superfícies */
+  --radius-field: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
+
+  /* Elevação */
+  --shadow-lift: 0 10px 20px -10px rgb(0 0 0 / 0.45);
+  --shadow-rise: 0 -18px 40px -24px rgb(0 0 0 / 0.28);
+  --shadow-drawer: -30px 0 60px -30px rgb(0 0 0 / 0.4);
+  --shadow-sheet: 0 -20px 60px -20px rgb(0 0 0 / 0.45);
+  --shadow-modal: 0 40px 90px -30px rgb(0 0 0 / 0.55);
+
+  /* Movimento */
   --ease-paint: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 300ms;
+  --duration-base: 500ms;
+  --duration-paint: 700ms;
+}
+
+/* ---------- Componentes base (ver DESIGN.md) ---------- */
+
+/* Rótulo de seção acima dos títulos */
+@utility eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+/* Rótulo de dado (termos, campos, cabeçalhos pequenos) */
+@utility label-caps {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: calc(infinity * 1px);
+  border-width: 1px;
+  padding-inline: 1.5rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  transition-property: background-color, color, border-color, opacity;
+  transition-duration: var(--duration-paint);
+  transition-timing-function: var(--ease-paint);
+}
+/* Ação principal: tinta da cor escolhida */
+@utility btn-primary {
+  border-color: rgb(28 28 26 / 0.8);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  &:disabled {
+    cursor: not-allowed;
+    border-color: rgb(28 28 26 / 0.2);
+    background-color: transparent;
+    color: var(--color-ink-soft);
+  }
+}
+/* Ação secundária: contorno */
+@utility btn-secondary {
+  border-color: rgb(28 28 26 / 0.25);
+  color: var(--color-ink);
+  &:hover {
+    border-color: rgb(28 28 26 / 0.65);
+  }
+}
+/* Ação maior, para concluir um fluxo */
+@utility btn-lg {
+  min-height: 3.5rem;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+/* Botão só com ícone: 48px, círculo com contorno */
+@utility btn-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: calc(infinity * 1px);
+  border: 1px solid rgb(28 28 26 / 0.25);
+  transition: border-color var(--duration-quick) var(--ease-paint);
+  &:hover {
+    border-color: rgb(28 28 26 / 0.65);
+  }
+}
+/* Campo de formulário */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: var(--radius-field);
+  border: 1px solid rgb(28 28 26 / 0.25);
+  background-color: var(--color-wall);
+  padding-inline: 1rem;
 }
 
 :root {
-  --accent: #d97015;
+  --accent: #f68712;
   --accent-ink: #1c1c1a;
   --accent-text: #8a4409;
   transition:
-    --accent 700ms var(--ease-paint),
-    --accent-ink 700ms var(--ease-paint),
-    --accent-text 700ms var(--ease-paint);
+    --accent var(--duration-paint) var(--ease-paint),
+    --accent-ink var(--duration-paint) var(--ease-paint),
+    --accent-text var(--duration-paint) var(--ease-paint);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
@@ -127,4 +235,15 @@ input[type='number'] {
 /* Grão sutil de parede */
 .wall-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Durações nomeadas (o Tailwind não gera classes a partir de --duration-*) */
+@utility duration-quick {
+  transition-duration: var(--duration-quick);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-paint {
+  transition-duration: var(--duration-paint);
 }

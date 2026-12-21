@@ -127,7 +127,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
     <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open} inert={!open}>
       <div
         onClick={onClose}
-        className={`absolute inset-0 bg-ink/45 transition-opacity duration-500 ${open ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-ink/45 transition-opacity duration-base ${open ? 'opacity-100' : 'opacity-0'}`}
       />
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center md:items-center md:p-6">
         <div
@@ -136,7 +136,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
           aria-modal="true"
           aria-labelledby={titleId}
           data-lenis-prevent
-          className={`pointer-events-auto flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-wall shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.45)] transition-[transform,opacity,visibility] duration-500 ease-[var(--ease-paint)] md:max-h-[88svh] md:max-w-5xl md:rounded-[1.75rem] md:shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] ${
+          className={`pointer-events-auto flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-sheet bg-wall shadow-sheet transition-[transform,opacity,visibility] duration-base ease-[var(--ease-paint)] md:max-h-[88svh] md:max-w-5xl md:rounded-sheet md:shadow-modal ${
             open ? 'visible translate-y-0 opacity-100 md:scale-100' : 'invisible translate-y-full opacity-100 md:translate-y-6 md:scale-[0.96] md:opacity-0'
           }`}
         >
@@ -146,7 +146,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
           <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
             <img src={`${BASE}media/latas/lata-${brand.id}.webp`} alt="" width={620} height={701} className="h-12 w-auto shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs uppercase tracking-[0.18em] text-ink-soft">Cartela</p>
+              <p className="label-caps text-ink-soft">Cartela</p>
               <h2 id={titleId} className="font-display truncate text-2xl leading-tight font-[420] sm:text-3xl">
                 {brand.name}
               </h2>
@@ -155,7 +155,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
               type="button"
               onClick={() => switchBrand(-1)}
               aria-label="Marca anterior"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-ink/20 hover:border-ink/60"
+              className="btn-icon"
             >
               <Chevron d="M15 5l-7 7 7 7" />
             </button>
@@ -163,7 +163,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
               type="button"
               onClick={() => switchBrand(1)}
               aria-label="Próxima marca"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-ink/20 hover:border-ink/60"
+              className="btn-icon"
             >
               <Chevron d="M9 5l7 7-7 7" />
             </button>
@@ -204,7 +204,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
                         className="group min-h-11 self-start text-left"
                       >
                         <span
-                          className={`relative grid h-12 place-items-center rounded-xl sm:h-16 transition-[transform,box-shadow] duration-300 ease-[var(--ease-paint)] group-hover:-translate-y-1 group-hover:shadow-[0_10px_20px_-10px_rgba(0,0,0,0.45)] md:h-20 ${
+                          className={`relative grid h-12 place-items-center rounded-field sm:h-16 transition-[transform,box-shadow] duration-quick ease-[var(--ease-paint)] group-hover:-translate-y-1 group-hover:shadow-lift md:h-20 ${
                             isNearWall(c.hex) ? 'border border-line' : ''
                           } ${active ? 'ring-2 ring-ink ring-offset-2 ring-offset-wall' : ''}`}
                           style={{ backgroundColor: c.hex }}
@@ -215,8 +215,8 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
                             </svg>
                           )}
                         </span>
-                        <span className="sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:text-[0.85rem] sm:leading-tight sm:font-medium">{c.name}</span>
-                        <span className="sr-only sm:not-sr-only sm:block sm:text-[0.7rem] sm:tabular-nums sm:text-ink-soft">{c.code}</span>
+                        <span className="sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:text-sm sm:leading-tight sm:font-medium">{c.name}</span>
+                        <span className="sr-only sm:not-sr-only sm:block sm:text-xs sm:tabular-nums sm:text-ink-soft">{c.code}</span>
                       </button>
                     )
                   })}
@@ -231,14 +231,14 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
               <div className="md:col-span-5" aria-live="polite">
                 {chosenHere ? (
                   <>
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink-soft">
+                    <p className="label-caps text-ink-soft">
                       {brand.name} · {chosenHere.color.code}
                     </p>
                     <p className="font-display mt-2 text-4xl leading-none font-[420] tracking-[-0.01em]">{chosenHere.color.name}</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-xs uppercase tracking-[0.18em] text-ink-soft">Nenhuma cor escolhida</p>
+                    <p className="label-caps text-ink-soft">Nenhuma cor escolhida</p>
                     <p className="font-display mt-2 text-3xl leading-tight font-[420]">Toque numa cor da cartela.</p>
                   </>
                 )}
@@ -288,7 +288,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
                   type="button"
                   onClick={onAdd}
                   disabled={!chosenHere}
-                  className="mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-full border border-ink/80 bg-accent px-6 text-base font-medium text-accent-ink transition-[background-color,color,opacity] duration-700 disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-transparent disabled:text-ink-soft"
+                  className="btn btn-primary btn-lg mt-6 w-full"
                 >
                   Adicionar ao pedido
                 </button>

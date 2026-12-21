@@ -62,7 +62,7 @@ export function Calculator() {
     <section id="calculadora" aria-labelledby="calc-title" className="border-t border-line bg-wall">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 md:grid-cols-12 md:py-32">
         <div className="md:col-span-5">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-ink-soft">Calculadora</p>
+          <p className="eyebrow text-ink-soft">Calculadora</p>
           <h2 id="calc-title" className="font-display mt-3 max-w-[14ch] text-4xl leading-[1] font-[420] tracking-[-0.02em] text-balance sm:text-5xl md:text-6xl">
             Quanto de tinta a sua parede pede.
           </h2>
@@ -129,7 +129,7 @@ export function Calculator() {
               type="button"
               onClick={onAdd}
               disabled={!chosen || r.cans.total === 0}
-              className="mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-full border border-ink/80 bg-accent px-6 text-base font-medium text-accent-ink transition-[background-color,color] duration-700 disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-transparent disabled:text-ink-soft sm:w-auto"
+              className="btn btn-primary btn-lg mt-6 w-full sm:w-auto"
             >
               Adicionar latas ao pedido
             </button>
@@ -183,7 +183,7 @@ function Field({
           value={value}
           onChange={onChange}
           onFocus={(e) => e.currentTarget.select()}
-          className="min-h-12 w-full rounded-xl border border-ink/25 bg-wall px-4 pr-14 text-lg tabular-nums hover:border-ink/60"
+          className="field pr-14 text-lg tabular-nums hover:border-ink/60"
         />
         {unit && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">{unit}</span>}
       </div>
@@ -195,7 +195,7 @@ function Field({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.16em] text-ink-soft">{label}</p>
+      <p className="label-caps text-ink-soft">{label}</p>
       <p className="font-display mt-1 text-3xl leading-none tabular-nums md:text-4xl">{value}</p>
     </div>
   )

@@ -80,12 +80,12 @@ export function RollerWall({ color, label }: { color: string; label: string }) {
   }, [top.id])
 
   return (
-    <figure className="relative overflow-hidden rounded-[1.25rem] border border-line bg-[#ecece6]">
+    <figure className="relative overflow-hidden rounded-card border border-line bg-wall-soft">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Parede de demonstração pintada com ${label}`}>
         <defs>
           <linearGradient id={`wall-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#efefea" />
-            <stop offset="1" stopColor="#e2e2dc" />
+            <stop offset="0" style={{ stopColor: 'var(--color-wall-light)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--color-wall-mid)' }} />
           </linearGradient>
           {/* luz da janela: clareia em cima à esquerda, escurece embaixo à direita */}
           <linearGradient id={`light-${uid}`} x1="0" y1="0" x2="1" y2="1">
@@ -129,14 +129,14 @@ export function RollerWall({ color, label }: { color: string; label: string }) {
         ))}
         <rect width={W} height={H} fill={`url(#light-${uid})`} pointerEvents="none" />
         {/* rodapé da parede */}
-        <rect y={H - FLOOR} width={W} height={FLOOR} fill="#d6d6cf" />
+        <rect y={H - FLOOR} width={W} height={FLOOR} style={{ fill: 'var(--color-floor)' }} />
         <rect y={H - FLOOR} width={W} height="1" fill="#000" opacity="0.08" />
 
         {/* rolo de pintura: (0,0) é o meio de baixo do rolo, onde toca a parede */}
         <g ref={rollerRef} opacity="0">
           <g>
-            <path d="M 88 -26 L 104 -26 Q 112 -26 112 -34 L 112 -70 Q 112 -78 104 -80 L 30 -96 L 30 -150" fill="none" stroke="#8a8a84" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="22" y="-210" width="16" height="66" rx="8" fill="#1c1c1a" />
+            <path d="M 88 -26 L 104 -26 Q 112 -26 112 -34 L 112 -70 Q 112 -78 104 -80 L 30 -96 L 30 -150" fill="none" style={{ stroke: 'var(--color-steel)' }} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="22" y="-210" width="16" height="66" rx="8" style={{ fill: 'var(--color-ink)' }} />
             <rect x="-92" y="-44" width="184" height="40" rx="20" fill={top.color} />
             <rect x="-92" y="-44" width="184" height="40" rx="20" fill={`url(#nap-${uid})`} />
             <rect x="-92" y="-44" width="184" height="40" rx="20" fill={`url(#roll-${uid})`} />

@@ -39,7 +39,7 @@ export function Services() {
   return (
     <section id="entrega" aria-labelledby="entrega-title" className="border-t border-line bg-wall">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-ink-soft">Como funciona</p>
+        <p className="eyebrow text-ink-soft">Como funciona</p>
         <h2 id="entrega-title" className="font-display mt-3 max-w-[18ch] text-4xl leading-[1] font-[420] tracking-[-0.02em] text-balance sm:text-5xl md:text-6xl">
           Entrega, pagamento e retirada.
         </h2>
@@ -53,7 +53,7 @@ export function Services() {
               <dl className="mt-5 space-y-4">
                 {b.rows.map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-xs uppercase tracking-[0.16em] text-ink-soft">{k}</dt>
+                    <dt className="label-caps text-ink-soft">{k}</dt>
                     <dd className="mt-1">
                       <Fill>{v}</Fill>
                     </dd>
@@ -76,7 +76,7 @@ export function Faq() {
     <section id="duvidas" aria-labelledby="duvidas-title" className="border-t border-line bg-wall">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-24 sm:px-8 md:grid-cols-12 md:py-32">
         <div className="md:col-span-4">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-ink-soft">Dúvidas</p>
+          <p className="eyebrow text-ink-soft">Dúvidas</p>
           <h2 id="duvidas-title" className="font-display mt-3 text-4xl leading-[1] font-[420] tracking-[-0.02em] sm:text-5xl">
             Perguntas frequentes
           </h2>
@@ -115,15 +115,15 @@ export function Footer() {
         />
         <div className="mt-12 grid gap-8 text-sm sm:grid-cols-2 md:grid-cols-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-wall/60">Endereço</p>
+            <p className="label-caps text-wall/60">Endereço</p>
             <p className="mt-2">{config.address}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-wall/60">Horário</p>
+            <p className="label-caps text-wall/60">Horário</p>
             <p className="mt-2">{config.openingHours}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-wall/60">Contato</p>
+            <p className="label-caps text-wall/60">Contato</p>
             <p className="mt-2">
               WhatsApp:{' '}
               {whatsappReady() ? (
@@ -138,7 +138,7 @@ export function Footer() {
             <p>E-mail: {config.email}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-wall/60">Empresa</p>
+            <p className="label-caps text-wall/60">Empresa</p>
             <p className="mt-2">CNPJ: {config.cnpj}</p>
           </div>
         </div>

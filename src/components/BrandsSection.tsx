@@ -8,10 +8,10 @@ export function BrandsSection() {
     <section
       id="marcas"
       aria-labelledby="marcas-title"
-      className="after-hero relative z-10 rounded-t-[2rem] bg-wall pb-20 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-24 before:rounded-t-[inherit] before:shadow-[0_-18px_40px_-24px_rgba(0,0,0,0.28)] md:rounded-t-[3rem] md:pb-28"
+      className="after-hero relative z-10 rounded-t-[2rem] bg-wall pb-20 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-24 before:rounded-t-[inherit] before:shadow-rise md:rounded-t-[3rem] md:pb-28"
     >
       <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 md:pt-24">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-ink-soft">Marcas</p>
+        <p className="eyebrow text-ink-soft">Marcas</p>
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 id="marcas-title" className="font-display max-w-[16ch] text-4xl leading-[1] font-[420] tracking-[-0.02em] text-balance sm:text-5xl md:text-6xl">
             Escolha a marca. Depois, a cor.

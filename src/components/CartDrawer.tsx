@@ -67,7 +67,7 @@ export function CartDrawer() {
     <div className={`fixed inset-0 z-50 ${drawerOpen ? '' : 'pointer-events-none'}`} aria-hidden={!drawerOpen} inert={!drawerOpen}>
       <div
         onClick={closeDrawer}
-        className={`absolute inset-0 bg-ink/40 transition-opacity duration-500 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-ink/40 transition-opacity duration-base ${drawerOpen ? 'opacity-100' : 'opacity-0'}`}
       />
       <div
         ref={panelRef}
@@ -75,8 +75,8 @@ export function CartDrawer() {
         aria-modal="true"
         aria-labelledby={titleId}
         data-lenis-prevent
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-wall transition-[transform,visibility] duration-500 ease-[var(--ease-paint)] ${
-          drawerOpen ? 'visible translate-x-0 shadow-[-30px_0_60px_-30px_rgba(0,0,0,0.4)]' : 'invisible translate-x-full'
+        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-wall transition-[transform,visibility] duration-base ease-[var(--ease-paint)] ${
+          drawerOpen ? 'visible translate-x-0 shadow-drawer' : 'invisible translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-3 sm:px-6">
@@ -88,7 +88,7 @@ export function CartDrawer() {
             onClick={closeDrawer}
             data-autofocus
             aria-label="Fechar pedido"
-            className="grid size-12 place-items-center rounded-full border border-ink/20 hover:border-ink/60"
+            className="btn-icon"
           >
             <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -182,7 +182,7 @@ export function CartDrawer() {
                   value={details.name}
                   onChange={(e) => setDetails((d) => ({ ...d, name: e.target.value }))}
                   autoComplete="name"
-                  className="mt-2 min-h-12 w-full rounded-xl border border-ink/25 bg-wall px-4 font-normal"
+                  className="field mt-2 font-normal"
                 />
               </label>
               <label className="mt-4 block text-sm font-medium">
@@ -192,7 +192,7 @@ export function CartDrawer() {
                   onChange={(e) => setDetails((d) => ({ ...d, note: e.target.value }))}
                   rows={2}
                   placeholder="Bairro para entrega, melhor horário…"
-                  className="mt-2 w-full rounded-xl border border-ink/25 bg-wall px-4 py-3 font-normal placeholder:text-ink-soft"
+                  className="field mt-2 py-3 font-normal placeholder:text-ink-soft"
                 />
               </label>
               <button type="button" onClick={clear} className="mb-6 mt-2 min-h-11 text-sm text-ink-soft underline underline-offset-4 hover:text-ink">
@@ -221,12 +221,12 @@ export function CartDrawer() {
             <button
               type="button"
               onClick={send}
-              className="mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-ink/80 bg-accent px-6 text-base font-medium text-accent-ink transition-[background-color,color] duration-700"
+              className="btn btn-primary btn-lg mt-4 w-full"
             >
               Enviar pedido pelo WhatsApp
             </button>
             {warning && (
-              <p role="alert" className="mt-3 rounded-xl border border-ink/30 px-4 py-3 text-sm">
+              <p role="alert" className="mt-3 rounded-field border border-ink/30 px-4 py-3 text-sm">
                 {warning}
               </p>
             )}

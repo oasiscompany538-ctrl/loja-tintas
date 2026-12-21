@@ -43,7 +43,7 @@ export function Header() {
             scrollTo('#topo')
           }}
           aria-label={`${config.storeName}: início`}
-          className={`inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-500 ${
+          className={`inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-base ${
             pastHero ? 'pointer-events-auto visible opacity-100' : 'invisible -translate-y-2 opacity-0'
           }`}
         >
@@ -79,7 +79,7 @@ export function Header() {
           >
             Pedido
             <span
-              className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs tabular-nums transition-[background-color,color] duration-700 ${
+              className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs tabular-nums transition-[background-color,color] duration-paint ${
                 count ? 'bg-accent text-accent-ink' : 'bg-ink/10 text-ink'
               }`}
             >

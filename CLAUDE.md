@@ -1,5 +1,7 @@
 # Legacy Tintas: instruções para o Claude
 
+Sistema visual: ver `DESIGN.md` (tokens em `src/index.css`).
+
 ## Sites e interfaces: usar as skills de design
 
 Sempre que for criar ou refazer um site, landing page ou qualquer interface:
