@@ -45,18 +45,18 @@ export function Header() {
             scrollTo('#topo')
           }}
           aria-label={`${config.storeName}: início`}
-          className={`inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-base ${
+          className={`inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-ink bg-cal px-4 transition-[opacity,transform,visibility] duration-base ${
             pastHero ? 'pointer-events-auto visible opacity-100' : 'invisible -translate-y-2 opacity-0'
           }`}
         >
           <img src={`${import.meta.env.BASE_URL}media/logo/legacy-tintas-marca.svg`} alt="" width={960} height={218} className="h-7 w-auto" />
         </a>
 
-        <nav aria-label="Principal" className="pointer-events-auto hidden rounded-chip border-[1.5px] border-line bg-wall px-1 lg:block">
+        <nav aria-label="Principal" className="pointer-events-auto hidden rounded-chip border-[1.5px] border-ink bg-cal px-1 lg:block">
           <ul className="flex">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={(e) => go(e, l.href)} className="inline-flex min-h-12 items-center px-3.5 text-sm hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-[6px]">
+                <a href={l.href} onClick={(e) => go(e, l.href)} className="inline-flex min-h-12 items-center px-3.5 text-sm font-medium hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-[6px]">
                   {l.label}
                 </a>
               </li>
@@ -70,14 +70,14 @@ export function Header() {
             onClick={() => setMenu((m) => !m)}
             aria-expanded={menu}
             aria-controls="menu-movel"
-            className="inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-line bg-wall px-4 text-sm lg:hidden"
+            className="inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-ink bg-cal px-4 text-sm lg:hidden"
           >
             Menu
           </button>
           <button
             type="button"
             onClick={openDrawer}
-            className="inline-flex min-h-12 items-center gap-2 rounded-chip border-[1.5px] border-line bg-wall pl-4 pr-2 text-sm font-medium"
+            className="inline-flex min-h-12 items-center gap-2 rounded-chip border-[1.5px] border-ink bg-cal pl-4 pr-2 text-sm font-medium"
           >
             Pedido
             <span
@@ -93,7 +93,7 @@ export function Header() {
       </div>
 
       {menu && (
-        <nav id="menu-movel" aria-label="Principal" className="pointer-events-auto mx-auto mt-2 max-w-7xl rounded-field border-[1.5px] border-line bg-wall p-2 lg:hidden">
+        <nav id="menu-movel" aria-label="Principal" className="pointer-events-auto mx-auto mt-2 max-w-7xl rounded-field border-[1.5px] border-ink bg-cal p-2 lg:hidden">
           <ul>
             {links.map((l) => (
               <li key={l.href}>

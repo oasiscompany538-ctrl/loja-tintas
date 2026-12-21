@@ -83,7 +83,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
       size: sizeLabel,
       unitPrice: price,
     })
-    setAdded(`${chosenHere.color.name} · ${sizeLabel}`)
+    setAdded(`${chosenHere.color.name}, ${sizeLabel.toLowerCase()}`)
   }
 
   return (
@@ -149,14 +149,14 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
                 {chosenHere ? (
                   <>
                     <p className="meta text-ink-soft">
-                      {brand.name} · {chosenHere.color.code}
+                      {brand.name}, código {chosenHere.color.code}
                     </p>
-                    <p className="font-display mt-2 text-4xl leading-none font-[420] tracking-[-0.01em]">{chosenHere.color.name}</p>
+                    <p className="font-display mt-2 text-4xl leading-none">{chosenHere.color.name}</p>
                   </>
                 ) : (
                   <>
                     <p className="meta text-ink-soft">Nenhuma cor escolhida</p>
-                    <p className="font-display mt-2 text-3xl leading-tight font-[420]">Toque numa cor da cartela.</p>
+                    <p className="font-display mt-2 text-3xl leading-tight">Toque numa cor da cartela.</p>
                   </>
                 )}
 
@@ -193,7 +193,7 @@ export function ColorDialog({ open, onClose }: { open: boolean; onClose: () => v
 
                 <div className="mt-7 border-t border-line pt-5">
                   <p className="text-sm text-ink-soft">
-                    {formatBRL(p.base)} · ou {p.installments}x de {formatBRL(p.installment)} sem juros
+                    {formatBRL(p.base)}, ou {p.installments}x de {formatBRL(p.installment)} sem juros
                   </p>
                   <p className="mt-1 text-3xl font-medium tracking-tight tabular-nums">
                     {formatBRL(p.pix)} <span className="text-base font-normal text-ink-soft">no PIX</span>

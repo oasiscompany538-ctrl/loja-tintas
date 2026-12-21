@@ -22,7 +22,7 @@ export const config = {
 
   address: '[PREENCHER] Rua, número, bairro, cidade/UF',
   cnpj: '[PREENCHER]',
-  openingHours: '[PREENCHER] Seg. a sex., 00h às 00h · Sáb., 00h às 00h',
+  openingHours: '[PREENCHER] Seg. a sex., 00h às 00h; sáb., 00h às 00h',
   deliveryArea: '[PREENCHER] Bairros ou cidades atendidas',
   deliveryTime: '[PREENCHER] Prazo de entrega',
   deliveryFee: '[PREENCHER] Valor ou regra do frete',

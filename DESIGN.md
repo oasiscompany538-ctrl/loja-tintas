@@ -1,46 +1,67 @@
 # Legacy Tintas: sistema visual
 
-Fonte única dos valores: `src/index.css` (bloco `@theme` e as `@utility`). Não use cor, sombra,
-raio ou duração soltos nos componentes: se faltar um valor, crie o token aqui primeiro.
+Tokens em `src/index.css` (`@theme` do Tailwind v4). Verdade do produto em `PRODUCT.md`.
+
+**A ideia:** a página é pintada com as tintas que escorrem no topo. Cada seção é uma parede inteira
+numa demão (cal, esmalte preto ou laranja Legacy), e as emendas levam fita crepe, como o pintor faz
+para o barrado sair reto. Nada de cards iguais nem amostrinhas soltas num fundo branco.
 
 ## Cores
 
-| Token | Valor | Uso |
+Tintas fixas:
+
+| Token | Hex | Uso |
 |---|---|---|
-| `wall` | #e5e5df | Fundo geral (parede) |
-| `wall-deep` | #dadad3 | Superfícies afundadas |
-| `wall-soft` / `wall-light` / `wall-mid` | #ecece6 / #efefea / #e2e2dc | Parede da simulação do rolo |
-| `floor` | #d6d6cf | Rodapé da simulação |
-| `paper` | #fbfbf8 | Etiqueta de papel com o nome dos revestimentos e ferramentas |
-| `steel` | #8a8a84 | Cabo do rolo |
-| `ink` | #1c1c1a | Texto e contornos |
-| `ink-soft` | #4f4f4a | Texto secundário |
-| `line` | ink a 16% | Divisórias |
-| `brand` | #f68712 | Laranja do logo; também a cor inicial do `accent` |
-| `accent` / `accent-ink` / `accent-text` | dinâmico | Cor escolhida na cartela, a tinta sobre ela e a versão legível sobre a parede. Muda com transição de 700 ms |
+| `cal` / `cal-deep` | #eeeeea / #e3e3dd | Parede caiada: topo, revestimentos, entrega, dúvidas, mini telas |
+| `esmalte` | #1a1a18 | Esmalte preto: tintas, ferramentas, rodapé; texto sobre cal e laranja |
+| `laranja` (= `brand`) | #f68712 | Laranja da logo: a calculadora inteira |
+| `fita` / `fita-deep` | #dccb9a / #c9b57f | Fita crepe: emendas, medidas da calculadora, campos [PREENCHER] |
+| `paper` | #fbfbf8 | Etiquetas de papel e campos de formulário |
+| `wall-soft`, `wall-light`, `wall-mid`, `floor`, `steel` | | Cena do rolo na cartela |
+| `porta`, `vidro` | #d6c3a0 / #cfd9dc | Portas e janelas da parede da calculadora |
+
+**Demãos (`.coat-cal`, `.coat-esmalte`, `.coat-laranja`):** cada seção recebe uma. A demão
+define `--ground`, `--fg`, `--fg-soft`, `--edge` e redeclara os papéis `wall`, `wall-deep`,
+`ink`, `ink-soft` e `line`. Por isso `text-ink`, `border-line`, `chip-on` e os botões
+se viram sozinhos no preto e no laranja. Ordem na página: cal (topo), esmalte (tintas), cal
+(revestimentos), esmalte (ferramentas), laranja (calculadora), cal (entrega e dúvidas), esmalte (rodapé).
+
+**Cor escolhida:** `accent`, `accent-ink` e `accent-text` mudam com a cor que a pessoa
+escolhe (`state/store.tsx`, com transição). A ação principal usa `--primary`: a cor escolhida no
+cal e no esmalte, e o esmalte preto sobre o laranja.
 
 ## Tipografia
 
-- Títulos: `font-display` (Fraunces), peso 420, `tracking-[-0.02em]`.
-- Texto: Inter. Escala do Tailwind (`text-xs` a `text-7xl`); o único tamanho livre é o título do topo.
-- `meta`: rótulo de dado (sm, 500), sempre em caixa normal.
-- Sem rótulo pequeno acima dos títulos e sem caixa alta em rótulos: o título da seção já diz o que ela é.
+Uma família: **Archivo** variável (`@fontsource-variable/archivo`, eixos de peso e largura).
+
+- Títulos (`.font-display`): largura 72%, peso 720, tracking -0.01em, entrelinha 0,9 a 0,92,
+  caixa baixa. Seção: 2,75rem no celular até 5,5rem; topo até 6rem.
+- Texto: largura normal, peso 400, entrelinha folgada, medida até 46 a 62 caracteres.
+- Botões: peso 600, largura 88%. Números com `tabular-nums`.
+- Sem caixa alta em rótulos, sem eyebrow acima de título, sem numeração 01/02/03, sem ponto
+  mediano separando informação (use vírgula).
 
 ## Forma, elevação e movimento
 
-| Token | Valor | Uso |
-|---|---|---|
-| `rounded-tag` | 3px | Etiquetas, placas de amostra, quadradinho de cor |
-| `rounded-chip` | 0,375rem | Botões, escolhas, cabeçalho (formato de amostra de tinta) |
-| `rounded-field` | 0,75rem | Campos, amostras de cor, avisos |
-| `rounded-card` | 1,25rem | Cartões e a simulação |
-| `rounded-sheet` | 1,75rem | Cartela (modal e folha) |
-| `shadow-lift` | | Amostra sob o mouse |
-| `shadow-tag` / `shadow-bevel` | | Etiqueta de papel; espessura das placas de revestimento |
-| `shadow-rise` | | Borda da seção que sobe sobre o topo |
-| `shadow-drawer` / `shadow-sheet` / `shadow-modal` | | Gaveta do pedido, folha no celular, modal no desktop |
-| `duration-quick` / `base` / `paint` | 300 / 500 / 700 ms | Hover, abrir e fechar, troca de cor |
-| `ease-paint` | cubic-bezier(0.22, 1, 0.36, 1) | Toda transição |
+- Raios quase retos: `tag` 2px, `chip` 3px, `field` 4px, `card` 6px, `sheet` 10px.
+- Contornos de 1,5px em `ink` (ou `line` quando apoio).
+- Sombras sempre com deslocamento e desfoque (`lift`, `tag`, `drawer`, `sheet`, `modal`, `tape`).
+- Movimento: `ease-paint`, durações `quick` 300, `base` 500, `paint` 700. O momento único é a
+  tinta escorrendo no topo; o resto só responde a quem toca (giro do carrossel, segunda demão,
+  parede da calculadora).
+
+## Fita crepe (`Tape`)
+
+`<Tape />` no começo de cada seção com `relative`: fica sobre a emenda, ocupa 78% da largura
+(86% no celular), ponta direita rasgada (`--tape-tear`) e pregas do papel (`--tape-crepe`).
+Decorativa: `aria-hidden`. Os campos [PREENCHER] também aparecem "anotados" em fita.
+
+## Parede da calculadora (`WallPlan`)
+
+SVG em escala com as medidas digitadas: parede crua em `cal`, demão na cor escolhida (opacidade
+cresce com as demãos), portas e janelas nas medidas que a conta desconta, cotas em fita crepe.
+Sem cor escolhida, a parede aparece hachurada. Aberturas que não cabem no desenho são avisadas na
+legenda e continuam na conta. Tem `role="img"` com descrição completa.
 
 ## Componentes base
 
@@ -55,7 +76,7 @@ raio ou duração soltos nos componentes: se faltar um valor, crie o token aqui 
 
 **Segunda demão:** ao passar o mouse (ou ao tocar), uma camada entra da esquerda com a borda
 irregular do pincel (`--brush-edge`) e cobre o botão: no principal, um tom mais fundo da cor
-escolhida; no secundário e nos ícones, `wall-deep`. É o único efeito de hover chamativo do site.
+escolhida; no secundário e nos ícones, `wall-deep` da demão em que estão. É o único efeito de hover chamativo do site.
 
 ## Carrossel 3D e mini tela
 

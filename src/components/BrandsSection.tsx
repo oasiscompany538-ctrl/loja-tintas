@@ -4,6 +4,7 @@ import { useStore } from '../state/store'
 import { Carousel3D } from './Carousel3D'
 import { ColorDialog } from './ColorDialog'
 import { SectionHead } from './SectionHead'
+import { Tape } from './Tape'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -15,8 +16,9 @@ export function BrandsSection() {
     <section
       id="marcas"
       aria-labelledby="marcas-title"
-      className="after-hero relative z-10 rounded-t-[2rem] bg-wall pb-20 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-24 before:rounded-t-[inherit] before:shadow-rise md:rounded-t-[3rem] md:pb-28"
+      className="after-hero coat-esmalte relative z-10 pb-20 md:pb-28"
     >
+      <Tape />
       <SectionHead id="marcas-title" title="Tintas: escolha a marca, depois a cor.">
         Gire as latas com o dedo ou o mouse. Toque numa lata para abrir a cartela da marca e ver o rolo passar a cor na parede.
       </SectionHead>
@@ -48,7 +50,7 @@ export function BrandsSection() {
               className="pointer-events-none block h-auto w-full"
             />
             {/* rótulo em texto sobre a área branca da lata */}
-            <span className="pointer-events-none absolute left-[15%] top-[47%] flex h-[38%] w-[70%] items-center justify-center px-[4%] text-center text-[10.5cqw] leading-[1.02] font-[650] tracking-[0.02em] text-ink uppercase [text-wrap:balance]">
+            <span className="pointer-events-none absolute left-[15%] top-[47%] flex h-[38%] w-[70%] items-center justify-center px-[4%] text-center text-[11cqw] leading-[1] font-[760] [font-stretch:75%] tracking-[0.01em] text-esmalte uppercase [text-wrap:balance]">
               {b.name.replace('-', '-\u200b')}
             </span>
           </>

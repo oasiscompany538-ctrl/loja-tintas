@@ -93,7 +93,7 @@ export function Sheet({
 
           <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
             <div className="grid h-12 w-12 shrink-0 place-items-center">{thumb}</div>
-            <h2 id={titleId} className="font-display line-clamp-2 min-w-0 flex-1 text-xl leading-[1.05] font-[420] text-balance sm:text-3xl">
+            <h2 id={titleId} className="font-display line-clamp-2 min-w-0 flex-1 text-xl leading-[1.05] text-balance sm:text-3xl">
               {title}
             </h2>
             <button type="button" onClick={onPrev} aria-label={prevLabel} className="btn-icon">

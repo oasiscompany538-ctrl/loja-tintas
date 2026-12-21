@@ -157,7 +157,7 @@ export function Hero() {
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 top-[56%] mx-auto flex max-w-7xl flex-col items-center justify-between px-5 text-center pb-[max(3.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[53%] md:pb-14">
+        <div className="absolute inset-x-0 bottom-0 top-[51%] mx-auto flex max-w-7xl flex-col items-center justify-between px-5 text-center pb-[max(5.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:top-[52%] md:pb-[4.5rem]">
           <div ref={titleRef} className="flex flex-col items-center will-change-transform">
             <img
               src={`${BASE}media/logo/legacy-tintas.svg`}
@@ -168,13 +168,13 @@ export function Hero() {
             />
             <h1
               id="hero-title"
-              className="font-display mx-auto max-w-[14ch] text-[2.6rem] leading-[0.95] font-[420] tracking-[-0.02em] text-balance text-ink sm:text-6xl md:max-w-[18ch] md:text-7xl lg:text-[4.75rem]"
+              className="font-display mx-auto max-w-[12ch] text-[3.1rem] leading-[0.9] text-balance text-ink sm:text-7xl md:max-w-[16ch] md:text-[5.25rem] lg:text-[6rem]"
             >
               A cor certa já na primeira demão.
             </h1>
           </div>
 
-          <div ref={actionsRef} className="flex flex-col items-center gap-5 will-change-transform">
+          <div ref={actionsRef} className="mt-5 flex flex-col items-center gap-5 will-change-transform">
             <p className="max-w-[38ch] text-[0.95rem] leading-snug text-ink-soft sm:text-base">
               Seis marcas, cartelas completas e o pedido fechado pelo WhatsApp, sem cadastro.
             </p>
@@ -189,7 +189,7 @@ export function Hero() {
               <a
                 href="#calculadora"
                 onClick={(e) => go(e, '#calculadora')}
-                className="btn btn-secondary bg-wall"
+                className="btn btn-secondary"
               >
                 Calcular a tinta
               </a>

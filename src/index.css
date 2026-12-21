@@ -8,7 +8,7 @@
 @property --accent-ink {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1c1c1a;
+  initial-value: #1a1a18;
 }
 @property --accent-text {
   syntax: '<color>';
@@ -17,33 +17,49 @@
 }
 
 @theme {
-  --color-wall: #e5e5df;
-  --color-wall-deep: #dadad3;
-  --color-ink: #1c1c1a;
-  --color-ink-soft: #4f4f4a;
-  --color-line: rgb(28 28 26 / 0.16);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-text: var(--accent-text);
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Marca (laranja do logo) e tons da parede da cartela */
+  /* Tintas fixas da loja (as mesmas que escorrem no topo) */
+  --color-cal: #eeeeea;
+  --color-cal-deep: #e3e3dd;
+  --color-esmalte: #1a1a18;
+  --color-laranja: #f68712;
+  --color-fita: #dccb9a;
+  --color-fita-deep: #c9b57f;
+  --color-paper: #fbfbf8;
   --color-brand: #f68712;
+
+  /* Cena do rolo (cartela) e da parede da calculadora */
   --color-wall-soft: #ecece6;
   --color-wall-light: #efefea;
   --color-wall-mid: #e2e2dc;
   --color-floor: #d6d6cf;
   --color-steel: #8a8a84;
-  --color-paper: #fbfbf8;
+  --color-porta: #d6c3a0;
+  --color-vidro: #cfd9dc;
 
-  /* Raios: pill (rounded-full) para ações, field para campos, card e sheet para superfícies */
-  --radius-tag: 3px;
-  --radius-chip: 0.375rem;
-  --radius-field: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-sheet: 1.75rem;
+  /* Papéis que mudam com a demão da seção (.coat-cal, .coat-esmalte, .coat-laranja) */
+  --color-wall: var(--ground);
+  --color-wall-deep: var(--ground-deep);
+  --color-ink: var(--fg);
+  --color-ink-soft: var(--fg-soft);
+  --color-line: var(--edge);
 
-  /* Elevação */
+  /* A cor escolhida pela pessoa */
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+
+  /* Uma família só: Archivo estreita nos títulos, normal no texto */
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Raios: quase retos, como placa pintada e régua de pedreiro */
+  --radius-tag: 2px;
+  --radius-chip: 3px;
+  --radius-field: 4px;
+  --radius-card: 6px;
+  --radius-sheet: 10px;
+
+  /* Elevação: sombra com deslocamento e desfoque, nunca halo */
   --shadow-lift: 0 10px 20px -10px rgb(0 0 0 / 0.45);
   --shadow-tag: 0 6px 14px -8px rgb(0 0 0 / 0.45);
   --shadow-bevel: inset 0 -6px 0 rgb(0 0 0 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.08), inset 0 2px 0 rgb(255 255 255 / 0.5);
@@ -51,6 +67,7 @@
   --shadow-drawer: -30px 0 60px -30px rgb(0 0 0 / 0.4);
   --shadow-sheet: 0 -20px 60px -20px rgb(0 0 0 / 0.45);
   --shadow-modal: 0 40px 90px -30px rgb(0 0 0 / 0.55);
+  --shadow-tape: 0 2px 3px -1px rgb(0 0 0 / 0.25);
 
   /* Movimento */
   --ease-paint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -59,13 +76,54 @@
   --duration-paint: 700ms;
 }
 
+/* ---------- Demãos: cada seção é uma parede inteira numa das tintas ---------- */
+:root,
+.coat-cal {
+  --ground: #eeeeea;
+  --ground-deep: #e3e3dd;
+  --fg: #1a1a18;
+  --fg-soft: #55554e;
+  --edge: rgb(26 26 24 / 0.16);
+  --primary: var(--accent);
+  --primary-ink: var(--accent-ink);
+}
+.coat-esmalte {
+  --ground: #1a1a18;
+  --ground-deep: #262623;
+  --fg: #eeeeea;
+  --fg-soft: #b3b3aa;
+  --edge: rgb(238 238 234 / 0.2);
+}
+.coat-laranja {
+  --ground: #f68712;
+  --ground-deep: #e47b0c;
+  --fg: #1a1a18;
+  --fg-soft: #3b2712;
+  --edge: rgb(26 26 24 / 0.28);
+  /* sobre o laranja, a ação principal é o esmalte preto */
+  --primary: #1a1a18;
+  --primary-ink: #eeeeea;
+}
+.coat-cal,
+.coat-esmalte,
+.coat-laranja {
+  /* os papéis do @theme são resolvidos onde são declarados: redeclara para valerem dentro da seção */
+  --color-wall: var(--ground);
+  --color-wall-deep: var(--ground-deep);
+  --color-ink: var(--fg);
+  --color-ink-soft: var(--fg-soft);
+  --color-line: var(--edge);
+  background-color: var(--ground);
+  color: var(--fg);
+}
+
 /* ---------- Componentes base (ver DESIGN.md) ---------- */
 
 /* Rótulo de dado (termos, campos, cabeçalhos pequenos), sem caixa alta */
 @utility meta {
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  font-weight: 500;
+  font-weight: 560;
 }
 
 /*
@@ -86,8 +144,9 @@
   padding-inline: 1.375rem;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  font-stretch: 88%;
+  letter-spacing: 0;
   transition:
     background-color var(--duration-paint) var(--ease-paint),
     color var(--duration-paint) var(--ease-paint),
@@ -118,12 +177,12 @@
 }
 /* Ação principal: a cor escolhida, e a segunda demão um tom mais fundo */
 @utility btn-primary {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-  --btn-coat: color-mix(in oklab, var(--color-accent) 76%, var(--color-ink));
+  background-color: var(--primary);
+  color: var(--primary-ink);
+  --btn-coat: color-mix(in oklab, var(--primary) 76%, var(--color-ink));
   &:disabled {
     cursor: not-allowed;
-    border-color: rgb(28 28 26 / 0.25);
+    border-color: var(--edge);
     background-color: transparent;
     color: var(--color-ink-soft);
     translate: none;
@@ -187,7 +246,7 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: var(--radius-chip);
-  border: 1.5px solid rgb(28 28 26 / 0.22);
+  border: 1.5px solid var(--edge);
   padding-inline: 0.875rem;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
@@ -211,16 +270,26 @@
   width: 100%;
   min-height: 3rem;
   border-radius: var(--radius-field);
-  border: 1px solid rgb(28 28 26 / 0.25);
-  background-color: var(--color-wall);
+  border: 1.5px solid var(--edge);
+  background-color: var(--color-paper);
+  color: var(--color-esmalte);
   padding-inline: 1rem;
+  transition: border-color var(--duration-quick) var(--ease-paint);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-esmalte);
+    }
+  }
+  &:focus {
+    border-color: var(--color-esmalte);
+  }
 }
 
 :root {
   /* borda irregular de pincel, usada na segunda demão dos botões */
   --brush-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H14C18 3 11 7 16 11S22 17 15 21S9 28 17 32S23 40 13 44S10 51 18 54S16 59 12 60H0Z'/%3E%3C/svg%3E");
   --accent: #f68712;
-  --accent-ink: #1c1c1a;
+  --accent-ink: #1a1a18;
   --accent-text: #8a4409;
   transition:
     --accent var(--duration-paint) var(--ease-paint),
@@ -231,7 +300,7 @@
 }
 
 html {
-  background: var(--color-wall);
+  background: var(--color-cal);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -264,9 +333,11 @@ body {
   border-radius: 4px;
 }
 
+/* Títulos: Archivo estreita, como letra de placa pintada */
 .font-display {
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  font-stretch: 72%;
+  font-weight: 720;
+  letter-spacing: -0.01em;
 }
 
 /* Topo: uma tela; a seção seguinte sobe um pouco sobre ela */
@@ -326,4 +397,32 @@ input[type='number'] {
 }
 @utility duration-paint {
   transition-duration: var(--duration-paint);
+}
+
+/* ---------- Fita crepe ---------- */
+:root {
+  /* ponta rasgada da fita (à direita) */
+  --tape-tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0H7L10 4L6 8L11 13L7 18L10 23L5 28L9 33L6 37L8 40H0Z'/%3E%3C/svg%3E");
+  /* fibra do papel crepe: pregas finas na vertical */
+  --tape-crepe: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px, rgb(0 0 0 / 0.04) 3px 4px, transparent 4px 7px);
+}
+.tape {
+  display: block;
+  height: 1.375rem;
+  width: min(78%, 62rem);
+  background: var(--tape-crepe), linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 40%, rgb(0 0 0 / 0.06)),
+    var(--color-fita);
+  opacity: 0.94;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.22));
+  mask:
+    var(--tape-tear) right / 12px 100% no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - 11px) 100% no-repeat;
+  rotate: -0.35deg;
+  transform-origin: left center;
+}
+@media (max-width: 639px) {
+  .tape {
+    height: 1.125rem;
+    width: 86%;
+  }
 }

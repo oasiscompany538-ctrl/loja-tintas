@@ -9,6 +9,7 @@ import { Carousel3D, type CarouselLabels } from './Carousel3D'
 import { Choice } from './Choice'
 import { MaterialBoard } from './MaterialBoard'
 import { SectionHead } from './SectionHead'
+import { Tape } from './Tape'
 import { Sheet } from './Sheet'
 import { ToolArt } from './ToolArt'
 
@@ -22,7 +23,7 @@ export function CatalogSection({
   lead,
   items,
   labels,
-  tinted = false,
+  coat = 'cal',
 }: {
   id: string
   kind: Kind
@@ -30,8 +31,8 @@ export function CatalogSection({
   lead: string
   items: CatalogItem[]
   labels: CarouselLabels & { dialogPrev: string; dialogNext: string; close: string }
-  /** fundo um tom mais fundo, para separar das seções vizinhas */
-  tinted?: boolean
+  /** a demão da parede desta seção */
+  coat?: 'cal' | 'esmalte' 
 }) {
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
@@ -47,7 +48,8 @@ export function CatalogSection({
   }
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`relative pb-20 md:pb-28 ${tinted ? 'bg-wall-deep' : 'bg-wall'}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`coat-${coat} relative pb-20 md:pb-28`}>
+      <Tape />
       <SectionHead id={`${id}-title`} title={title}>
         {lead}
       </SectionHead>
@@ -64,7 +66,7 @@ export function CatalogSection({
           <span className="block">
             {visual(it, 'ring')}
             {/* etiqueta de papel com o nome, como no mostruário */}
-            <span className="pointer-events-none mx-auto -mt-1 block w-fit max-w-full rounded-tag bg-paper px-[6cqw] py-[2.5cqw] text-center text-[7.5cqw] leading-tight font-medium text-ink shadow-tag">
+            <span className="pointer-events-none mx-auto -mt-1 block w-fit max-w-full rounded-tag bg-paper px-[6cqw] py-[2.5cqw] text-center text-[7.5cqw] leading-tight font-semibold text-esmalte shadow-tag">
               {it.name}
             </span>
           </span>
@@ -150,11 +152,11 @@ function CatalogSheet({
       key: `${kind}:${item.id}:${tone?.id ?? '-'}:${option.id}`,
       name: item.name,
       colorName: tone?.name,
-      hex: tone?.hex ?? '#8a8a84', // aço, para ferramentas
+      hex: tone?.hex ?? '#8a8a84', // aço (= --color-steel): dado salvo no pedido, precisa ser hex
       size: option.label,
       unitPrice: option.price,
     })
-    setAdded(`${item.name}${tone ? ` ${tone.name.toLowerCase()}` : ''} · ${option.label}`)
+    setAdded(`${item.name}${tone ? ` ${tone.name.toLowerCase()}` : ''}, ${option.label.toLowerCase()}`)
   }
 
   const onTonesKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -243,7 +245,7 @@ function CatalogSheet({
 
           <div className="mt-7 border-t border-line pt-5">
             <p className="text-sm text-ink-soft">
-              {formatBRL(p.base)} · ou {p.installments}x de {formatBRL(p.installment)} sem juros
+              {formatBRL(p.base)}, ou {p.installments}x de {formatBRL(p.installment)} sem juros
             </p>
             <p className="mt-1 text-3xl font-medium tracking-tight tabular-nums">
               {formatBRL(p.pix)} <span className="text-base font-normal text-ink-soft">no PIX</span>

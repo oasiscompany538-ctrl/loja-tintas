@@ -1,9 +1,10 @@
 import { useId, useMemo, useState } from 'react'
 import { brands, colorPrice, finishes, findColor } from '../data/brands'
-import { isNearWall } from '../lib/color'
 import { DOOR_AREA, WINDOW_AREA, bestCans, estimate } from '../lib/paint'
 import { formatBRL, formatLiters, priceInfo } from '../lib/price'
 import { useStore } from '../state/store'
+import { Tape } from './Tape'
+import { WallPlan } from './WallPlan'
 
 const num = (v: string) => {
   const n = parseFloat(v.replace(',', '.'))
@@ -59,20 +60,19 @@ export function Calculator() {
     .join(' + ')
 
   return (
-    <section id="calculadora" aria-labelledby="calc-title" className="border-t border-line bg-wall">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 md:grid-cols-12 md:py-32">
-        <div className="md:col-span-5">
-          <h2 id="calc-title" className="font-display mt-3 max-w-[14ch] text-4xl leading-[1] font-[420] tracking-[-0.02em] text-balance sm:text-5xl md:text-6xl">
+    <section id="calculadora" aria-labelledby="calc-title" className="coat-laranja relative">
+      <Tape />
+      <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h2 id="calc-title" className="font-display max-w-[12ch] text-[2.75rem] leading-[0.92] text-balance sm:text-6xl md:text-7xl">
             Quanto de tinta a sua parede pede.
           </h2>
-          <p className="mt-6 max-w-[42ch] text-ink-soft">
+          <p className="mt-6 max-w-[44ch] leading-relaxed text-ink-soft">
             Informe as medidas. Descontamos {fmt(DOOR_AREA)} m² por porta e {fmt(WINDOW_AREA)} m² por janela. O rendimento vem preenchido com
             um valor comum e pode ser trocado pelo que está na lata.
           </p>
-        </div>
 
-        <div className="md:col-span-7">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
             <Field label="Largura total" unit="m" value={v.width} onChange={set('width')} hint="Soma das paredes" />
             <Field label="Altura" unit="m" value={v.height} onChange={set('height')} />
             <Field label="Demãos" value={v.coats} onChange={set('coats')} integer />
@@ -80,9 +80,21 @@ export function Calculator() {
             <Field label="Janelas" value={v.windows} onChange={set('windows')} integer />
             <Field label="Rendimento" unit="m²/L" value={v.yield} onChange={set('yield')} hint="Por demão" />
           </div>
+        </div>
 
-          <div className="mt-10 border-t border-line pt-8" aria-live="polite">
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+        <div className="lg:col-span-7 lg:pt-4">
+          <WallPlan
+            width={num(v.width)}
+            height={num(v.height)}
+            doors={Math.round(num(v.doors))}
+            windows={Math.round(num(v.windows))}
+            coats={Math.round(num(v.coats))}
+            hex={chosen?.color.hex ?? null}
+            colorName={chosen?.color.name}
+          />
+
+          <div className="mt-8 border-t-[1.5px] border-ink pt-8" aria-live="polite">
+            <div className="grid grid-cols-3 gap-4 sm:gap-6">
               <Stat label="Área a pintar" value={`${fmt(r.net, 1)} m²`} />
               <Stat label="Tinta necessária" value={formatLiters(Math.ceil(r.liters * 10) / 10)} />
               <Stat label="Comprar" value={r.cans.total ? formatLiters(r.cans.total) : '—'} />
@@ -90,23 +102,19 @@ export function Calculator() {
 
             <div className="mt-8 flex items-center gap-4">
               <span
-                className={`size-12 shrink-0 rounded-chip ${chosen && isNearWall(chosen.color.hex) ? 'border border-line' : ''} ${chosen ? '' : 'border border-dashed border-ink/40'}`}
+                className={`size-12 shrink-0 rounded-chip border-[1.5px] ${chosen ? 'border-ink' : 'border-dashed border-ink/60'}`}
                 style={{ backgroundColor: chosen?.color.hex ?? 'transparent' }}
                 aria-hidden="true"
               />
               <div className="text-sm">
                 {chosen ? (
                   <p>
-                    <span className="font-medium">{chosen.color.name}</span> · {chosen.brand.name} · {finishLabel}
+                    <span className="font-semibold">{chosen.color.name}</span>, {chosen.brand.name}, {finishLabel.toLowerCase()}
                   </p>
                 ) : (
                   <p>Nenhuma cor escolhida ainda.</p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#marcas')}
-                  className="min-h-11 font-medium text-accent-text underline underline-offset-4"
-                >
+                <button type="button" onClick={() => scrollTo('#marcas')} className="min-h-11 font-semibold underline underline-offset-4">
                   {chosen ? 'Trocar cor' : 'Escolher na cartela'}
                 </button>
               </div>
@@ -114,29 +122,19 @@ export function Calculator() {
 
             {r.cans.total > 0 && (
               <p className="mt-6 text-lg">
-                Sugestão: <span className="font-medium">{combo}</span>
-                {chosen && (
-                  <span className="text-ink-soft">
-                    {' '}
-                    · {formatBRL(priceInfo(r.cans.cost).pix)} no PIX
-                  </span>
-                )}
+                Sugestão: <span className="font-semibold">{combo}</span>
+                {chosen && <span className="text-ink-soft">, {formatBRL(priceInfo(r.cans.cost).pix)} no PIX</span>}
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={onAdd}
-              disabled={!chosen || r.cans.total === 0}
-              className="btn btn-primary btn-lg mt-6 w-full sm:w-auto"
-            >
+            <button type="button" onClick={onAdd} disabled={!chosen || r.cans.total === 0} className="btn btn-primary btn-lg mt-6 w-full sm:w-auto">
               Adicionar latas ao pedido
             </button>
             <p className="mt-3 min-h-6 text-sm" role="status">
               {done && (
                 <>
                   Latas adicionadas.{' '}
-                  <button type="button" onClick={openDrawer} className="min-h-11 font-medium text-accent-text underline underline-offset-4">
+                  <button type="button" onClick={openDrawer} className="min-h-11 font-semibold underline underline-offset-4">
                     Ver pedido
                   </button>
                 </>
@@ -182,7 +180,7 @@ function Field({
           value={value}
           onChange={onChange}
           onFocus={(e) => e.currentTarget.select()}
-          className="field pr-14 text-lg tabular-nums hover:border-ink/60"
+          className="field pr-14 text-lg tabular-nums"
         />
         {unit && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-soft">{unit}</span>}
       </div>
@@ -195,7 +193,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="meta text-ink-soft">{label}</p>
-      <p className="font-display mt-1 text-3xl leading-none tabular-nums md:text-4xl">{value}</p>
+      <p className="font-display mt-1 text-[1.75rem] leading-none tabular-nums sm:text-4xl md:text-5xl">{value}</p>
     </div>
   )
 }

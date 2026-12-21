@@ -49,7 +49,6 @@ export default function App() {
         <CatalogSection
           id="revestimentos"
           kind="revestimento"
-          tinted
           title="Revestimentos: a parede com textura."
           lead="Cimento queimado, texturas, marmorato e pedra natural. Toque numa placa para ver os tons e as embalagens."
           items={coatings}
@@ -69,6 +68,7 @@ export default function App() {
         <CatalogSection
           id="ferramentas"
           kind="ferramenta"
+          coat="esmalte"
           title="Ferramentas para pintar e acabar."
           lead="Rolo, trincha, bandeja, fita e desempenadeira. A tinta nelas é a cor que você escolheu na cartela."
           items={tools}

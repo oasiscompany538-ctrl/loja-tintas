@@ -80,7 +80,7 @@ export function CartDrawer() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-3 sm:px-6">
-          <h2 id={titleId} className="font-display text-2xl font-[420]">
+          <h2 id={titleId} className="font-display text-2xl">
             Seu pedido
           </h2>
           <button
@@ -115,7 +115,7 @@ export function CartDrawer() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-snug">{it.name}</p>
                       <p className="text-sm text-ink-soft">
-                        {[it.brand, it.colorName && `${it.colorName} (${it.colorCode})`, it.size].filter(Boolean).join(' · ')}
+                        {[it.brand, it.colorName && `${it.colorName} (${it.colorCode})`, it.size].filter(Boolean).join(', ')}
                       </p>
                       <div className="mt-3 flex items-center justify-between gap-3">
                         <div className="flex items-center rounded-chip border-[1.5px] border-ink/25">
