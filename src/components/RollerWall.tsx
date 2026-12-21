@@ -145,7 +145,7 @@ export function RollerWall({ color, label }: { color: string; label: string }) {
         </g>
       </svg>
       <div className="wall-grain pointer-events-none absolute inset-0" aria-hidden="true" />
-      <figcaption className="absolute bottom-6 left-4 rounded-full bg-wall/95 px-3 py-1 text-xs text-ink-soft">
+      <figcaption className="absolute bottom-6 left-4 rounded-chip bg-wall/95 px-3 py-1 text-xs text-ink-soft">
         Simulação. A cor real varia com a tela e a luz.
       </figcaption>
     </figure>

@@ -108,7 +108,7 @@ export function CartDrawer() {
                 {items.map((it) => (
                   <li key={it.key} className="flex gap-4 border-b border-line py-5">
                     <span
-                      className={`mt-1 size-11 shrink-0 rounded-full ${isNearWall(it.hex) ? 'border border-line' : ''}`}
+                      className={`mt-1 size-11 shrink-0 rounded-chip ${isNearWall(it.hex) ? 'border border-line' : ''}`}
                       style={{ backgroundColor: it.hex }}
                       aria-hidden="true"
                     />
@@ -118,13 +118,13 @@ export function CartDrawer() {
                         {[it.brand, it.colorName && `${it.colorName} (${it.colorCode})`, it.size].filter(Boolean).join(' · ')}
                       </p>
                       <div className="mt-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center rounded-full border border-ink/25">
+                        <div className="flex items-center rounded-chip border-[1.5px] border-ink/25">
                           <button
                             type="button"
                             onClick={() => setQty(it.key, it.qty - 1)}
                             disabled={it.qty <= 1}
                             aria-label={`Diminuir quantidade de ${it.name}`}
-                            className="grid size-11 place-items-center rounded-full disabled:opacity-30"
+                            className="grid size-11 place-items-center rounded-chip disabled:opacity-30"
                           >
                             −
                           </button>
@@ -135,7 +135,7 @@ export function CartDrawer() {
                             type="button"
                             onClick={() => setQty(it.key, it.qty + 1)}
                             aria-label={`Aumentar quantidade de ${it.name}`}
-                            className="grid size-11 place-items-center rounded-full"
+                            className="grid size-11 place-items-center rounded-chip"
                           >
                             +
                           </button>
@@ -160,8 +160,8 @@ export function CartDrawer() {
                   {(['entrega', 'retirada'] as const).map((r) => (
                     <label
                       key={r}
-                      className={`flex min-h-12 cursor-pointer items-center justify-center rounded-full border text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
-                        details.receive === r ? 'border-ink bg-ink text-wall' : 'border-ink/25'
+                      className={`chip min-h-12 cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
+                        details.receive === r ? 'chip-on' : ''
                       }`}
                     >
                       <input

@@ -1,37 +1,68 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { brands } from '../data/brands'
 import { prefersReducedMotion, useReducedMotion } from '../hooks/useReducedMotion'
-import { useStore } from '../state/store'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const N = brands.length
-const STEP = (Math.PI * 2) / N
-const BASE = import.meta.env.BASE_URL
 /** velocidade do giro automático (rad/s) */
 const SPIN = 0.16
 
-const wrapIndex = (i: number) => ((i % N) + N) % N
+export interface CarouselLabels {
+  /** nome do grupo (ex.: "Marcas") */
+  group: string
+  prev: string
+  next: string
+  /** rótulo da fileira de nomes (ex.: "Escolher marca pelo nome") */
+  chips: string
+  /** frase do aviso para leitor de tela (ex.: "Marca escolhida") */
+  chosen: string
+  /** texto do botão principal (ex.: "Ver cores da Suvinil") */
+  open: (name: string) => string
+  /** rótulo de cada item (ex.: "Suvinil: ver cores") */
+  item: (name: string) => string
+}
 
 /**
- * Carrossel de latas em anel 3D: as latas giram em volta de um eixo vertical,
- * as do fundo ficam menores, mais altas e mais escuras; a da frente é a escolhida.
+ * Carrossel em anel 3D: os itens giram em volta de um eixo vertical,
+ * os do fundo ficam menores, mais altos e mais escuros; o da frente é o escolhido.
+ * Serve para latas, placas de revestimento e ferramentas.
  */
-export function Carousel3D({ onOpen }: { onOpen: () => void }) {
-  const { selection, select } = useStore()
+export function Carousel3D<T extends { id: string; name: string }>({
+  items,
+  index,
+  onIndex,
+  onOpen,
+  renderItem,
+  swatch,
+  labels,
+  itemClassName = 'w-[160px] sm:w-[220px] md:w-[300px]',
+  stageClassName = 'h-[360px] sm:h-[460px] md:h-[560px]',
+}: {
+  items: T[]
+  index: number
+  onIndex: (i: number) => void
+  onOpen: () => void
+  renderItem: (item: T) => ReactNode
+  /** cor do quadradinho em cada nome da fileira */
+  swatch?: (item: T) => string
+  labels: CarouselLabels
+  itemClassName?: string
+  stageClassName?: string
+}) {
+  const N = items.length
+  const STEP = (Math.PI * 2) / N
+  const wrapIndex = useCallback((i: number) => ((i % N) + N) % N, [N])
   const reduced = useReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
   const shadowRefs = useRef<Array<HTMLSpanElement | null>>([])
-  const index = brands.findIndex((b) => b.id === selection.brandId)
 
   // estado da animação fora do React (60 fps sem re-render)
   const anim = useRef({ rot: index * STEP, intro: 0, spinning: true, hover: false, visible: false, dragging: false })
   const tween = useRef<gsap.core.Tween | null>(null)
   // quanto cada lata está "pulando" para frente (0 parada, 1 no alto)
-  const hops = useRef(brands.map(() => ({ v: 0 })))
+  const hops = useRef(items.map(() => ({ v: 0 })))
   const [spinning, setSpinning] = useState(true)
   const [front, setFront] = useState(index)
 
@@ -77,14 +108,16 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
       }
     }
     setFront((f) => (f === best ? f : best))
-  }, [])
+  }, [N, STEP])
 
   // laço: giro automático + desenho
   useEffect(() => {
     const a = anim.current
     if (reduced) a.spinning = false
     const tick = (_t: number, dt: number) => {
-      if (a.spinning && !a.hover && a.visible && !a.dragging && !tween.current?.isActive()) {
+      // fora da tela não desenha: são três carrosséis na página
+      if (!a.visible) return
+      if (a.spinning && !a.hover && !a.dragging && !tween.current?.isActive()) {
         a.rot += SPIN * (dt / 1000)
       }
       render()
@@ -129,17 +162,17 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
       let target = n * STEP
       target += Math.round((a.rot - target) / (Math.PI * 2)) * Math.PI * 2
       tween.current?.kill()
-      tween.current = gsap.to(a, { rot: target, duration: prefersReducedMotion() ? 0 : 1.1, ease: 'power3.inOut' })
-      select({ brandId: brands[n].id })
+      tween.current = gsap.to(a, { rot: target, duration: prefersReducedMotion() ? 0 : 1.1, ease: 'power3.inOut', onUpdate: render })
+      onIndex(n)
       if (opts.stop !== false) {
         a.spinning = false
         setSpinning(false)
       }
     },
-    [select],
+    [onIndex, wrapIndex, STEP, render],
   )
 
-  // se a marca mudar por outro caminho (chips), a lata vem para frente
+  // se o item mudar por outro caminho (chips), a lata vem para frente
   const lastIndex = useRef(index)
   useEffect(() => {
     if (index !== lastIndex.current) {
@@ -148,7 +181,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
       const cur = wrapIndex(Math.round(a.rot / STEP))
       if (cur !== index && !a.dragging) goTo(index)
     }
-  }, [index, goTo])
+  }, [index, goTo, wrapIndex, STEP])
 
   // arrastar (mouse e dedo); a rolagem vertical da página continua livre
   const drag = useRef({ x: 0, rot: 0, moved: false, id: -1, lastX: 0, lastT: 0, v: 0 })
@@ -240,7 +273,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
       <div
         ref={stageRef}
         role="radiogroup"
-        aria-label="Marcas"
+        aria-label={labels.group}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -255,10 +288,10 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
             drag.current.moved = false
           }
         }}
-        className="relative mx-auto h-[360px] max-w-7xl cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing sm:h-[460px] md:h-[560px]"
+        className={`relative mx-auto max-w-7xl cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing ${stageClassName}`}
         style={{ perspective: '1400px' }}
       >
-        {brands.map((b, i) => (
+        {items.map((b, i) => (
           <span
             key={`s-${b.id}`}
             ref={(el) => {
@@ -268,7 +301,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
             className="pointer-events-none absolute bottom-[6%] left-1/2 h-6 w-[160px] rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.28),transparent)] will-change-transform sm:w-[220px] md:bottom-[5%] md:h-8 md:w-[300px]"
           />
         ))}
-        {brands.map((b, i) => {
+        {items.map((b, i) => {
           const active = i === index
           return (
             <button
@@ -279,7 +312,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
               type="button"
               role="radio"
               aria-checked={active}
-              aria-label={`${b.name}: ver cores`}
+              aria-label={labels.item(b.name)}
               tabIndex={active ? 0 : -1}
               onClick={(e) => openCan(i, e)}
               onPointerEnter={(e) => e.pointerType === 'mouse' && hopIn(i)}
@@ -288,22 +321,9 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
               onBlur={() => hopOut(i)}
               aria-haspopup="dialog"
               draggable={false}
-              className="absolute bottom-[8%] left-1/2 w-[160px] origin-bottom cursor-pointer rounded-3xl will-change-transform [container-type:inline-size] [transform-style:preserve-3d] sm:w-[220px] md:bottom-[7%] md:w-[300px]"
+              className={`absolute bottom-[8%] left-1/2 origin-bottom cursor-pointer rounded-field will-change-transform [container-type:inline-size] [transform-style:preserve-3d] md:bottom-[7%] ${itemClassName}`}
             >
-              <img
-                src={`${BASE}media/latas/lata-${b.id}.webp`}
-                alt=""
-                width={620}
-                height={701}
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-                className="pointer-events-none block h-auto w-full"
-              />
-              {/* rótulo em texto sobre a área branca da lata */}
-              <span className="pointer-events-none absolute left-[15%] top-[47%] flex h-[38%] w-[70%] items-center justify-center px-[4%] text-center text-[10.5cqw] leading-[1.02] font-[650] tracking-[0.02em] text-ink uppercase [text-wrap:balance]">
-                {b.name.replace('-', '-\u200b')}
-              </span>
+              {renderItem(b)}
             </button>
           )
         })}
@@ -313,7 +333,7 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
         <button
           type="button"
           onClick={() => goTo(index - 1)}
-          aria-label="Marca anterior"
+          aria-label={labels.prev}
           className="btn-icon"
         >
           <Arrow dir="left" />
@@ -351,39 +371,38 @@ export function Carousel3D({ onOpen }: { onOpen: () => void }) {
           aria-haspopup="dialog"
           className="btn btn-primary order-first w-full sm:order-none sm:w-auto"
         >
-          Ver cores da {brands[index].name}
+          {labels.open(items[index].name)}
         </button>
         <button
           type="button"
           onClick={() => goTo(index + 1)}
-          aria-label="Próxima marca"
+          aria-label={labels.next}
           className="btn-icon"
         >
           <Arrow dir="right" />
         </button>
       </div>
 
-      {/* nomes das marcas: a escolhida fica com a cor de destaque */}
-      <div role="group" aria-label="Escolher marca pelo nome" className="no-scrollbar mx-auto mt-6 flex max-w-7xl gap-2 overflow-x-auto px-5 pb-1 sm:flex-wrap sm:justify-center sm:px-8">
-        {brands.map((b, i) => {
+      {/* nomes: o escolhido fica preenchido de tinta */}
+      <div role="group" aria-label={labels.chips} className="no-scrollbar mx-auto mt-6 flex max-w-7xl gap-2 overflow-x-auto px-5 pb-1 sm:flex-wrap sm:justify-center sm:px-8">
+        {items.map((b, i) => {
           const on = i === index
           return (
-            <button
-              key={b.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => goTo(i)}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm uppercase tracking-[0.06em] transition-[background-color,color,border-color] duration-base ${
-                on ? 'border-ink/80 bg-accent text-accent-ink' : 'border-ink/20 hover:border-ink/60'
-              }`}
-            >
+            <button key={b.id} type="button" aria-pressed={on} onClick={() => goTo(i)} className={`chip shrink-0 ${on ? 'chip-on' : ''}`}>
+              {swatch && (
+                <span
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 rounded-tag ring-1 ring-inset ring-black/15"
+                  style={{ backgroundColor: swatch(b) }}
+                />
+              )}
               {b.name}
             </button>
           )
         })}
       </div>
       <p className="sr-only" aria-live="polite">
-        Marca escolhida: {brands[index].name}. Na frente: {brands[front].name}.
+        {labels.chosen}: {items[index].name}. Na frente: {items[front].name}.
       </p>
     </div>
   )

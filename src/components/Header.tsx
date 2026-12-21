@@ -3,7 +3,9 @@ import { config } from '../data/config'
 import { useStore } from '../state/store'
 
 const links = [
-  { href: '#marcas', label: 'Marcas e cores' },
+  { href: '#marcas', label: 'Tintas' },
+  { href: '#revestimentos', label: 'Revestimentos' },
+  { href: '#ferramentas', label: 'Ferramentas' },
   { href: '#calculadora', label: 'Calculadora' },
   { href: '#duvidas', label: 'Dúvidas' },
 ]
@@ -30,7 +32,7 @@ export function Header() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5">
       <a
         href="#marcas"
-        className="pointer-events-auto absolute left-3 top-3 -translate-y-20 rounded-full bg-ink px-4 py-3 text-sm text-wall focus:translate-y-0"
+        className="pointer-events-auto absolute left-3 top-3 -translate-y-20 rounded-chip bg-ink px-4 py-3 text-sm text-wall focus:translate-y-0"
       >
         Pular para o conteúdo
       </a>
@@ -43,18 +45,18 @@ export function Header() {
             scrollTo('#topo')
           }}
           aria-label={`${config.storeName}: início`}
-          className={`inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-base ${
+          className={`inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-line bg-wall px-4 transition-[opacity,transform,visibility] duration-base ${
             pastHero ? 'pointer-events-auto visible opacity-100' : 'invisible -translate-y-2 opacity-0'
           }`}
         >
           <img src={`${import.meta.env.BASE_URL}media/logo/legacy-tintas-marca.svg`} alt="" width={960} height={218} className="h-7 w-auto" />
         </a>
 
-        <nav aria-label="Principal" className="pointer-events-auto hidden rounded-full border border-line bg-wall px-2 md:block">
+        <nav aria-label="Principal" className="pointer-events-auto hidden rounded-chip border-[1.5px] border-line bg-wall px-1 lg:block">
           <ul className="flex">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={(e) => go(e, l.href)} className="inline-flex min-h-12 items-center px-4 text-sm hover:underline hover:underline-offset-4">
+                <a href={l.href} onClick={(e) => go(e, l.href)} className="inline-flex min-h-12 items-center px-3.5 text-sm hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-[6px]">
                   {l.label}
                 </a>
               </li>
@@ -68,18 +70,18 @@ export function Header() {
             onClick={() => setMenu((m) => !m)}
             aria-expanded={menu}
             aria-controls="menu-movel"
-            className="inline-flex min-h-12 items-center rounded-full border border-line bg-wall px-4 text-sm md:hidden"
+            className="inline-flex min-h-12 items-center rounded-chip border-[1.5px] border-line bg-wall px-4 text-sm lg:hidden"
           >
             Menu
           </button>
           <button
             type="button"
             onClick={openDrawer}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-wall pl-4 pr-2 text-sm font-medium"
+            className="inline-flex min-h-12 items-center gap-2 rounded-chip border-[1.5px] border-line bg-wall pl-4 pr-2 text-sm font-medium"
           >
             Pedido
             <span
-              className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs tabular-nums transition-[background-color,color] duration-paint ${
+              className={`grid h-8 min-w-8 place-items-center rounded-tag px-2 text-xs tabular-nums transition-[background-color,color] duration-paint ${
                 count ? 'bg-accent text-accent-ink' : 'bg-ink/10 text-ink'
               }`}
             >
@@ -91,11 +93,11 @@ export function Header() {
       </div>
 
       {menu && (
-        <nav id="menu-movel" aria-label="Principal" className="pointer-events-auto mx-auto mt-2 max-w-7xl rounded-3xl border border-line bg-wall p-2 md:hidden">
+        <nav id="menu-movel" aria-label="Principal" className="pointer-events-auto mx-auto mt-2 max-w-7xl rounded-field border-[1.5px] border-line bg-wall p-2 lg:hidden">
           <ul>
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={(e) => go(e, l.href)} className="flex min-h-12 items-center rounded-2xl px-4 text-base hover:bg-ink/5">
+                <a href={l.href} onClick={(e) => go(e, l.href)} className="flex min-h-12 items-center rounded-chip px-4 text-base hover:bg-ink/5">
                   {l.label}
                 </a>
               </li>

@@ -62,7 +62,6 @@ export function Calculator() {
     <section id="calculadora" aria-labelledby="calc-title" className="border-t border-line bg-wall">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 md:grid-cols-12 md:py-32">
         <div className="md:col-span-5">
-          <p className="eyebrow text-ink-soft">Calculadora</p>
           <h2 id="calc-title" className="font-display mt-3 max-w-[14ch] text-4xl leading-[1] font-[420] tracking-[-0.02em] text-balance sm:text-5xl md:text-6xl">
             Quanto de tinta a sua parede pede.
           </h2>
@@ -91,7 +90,7 @@ export function Calculator() {
 
             <div className="mt-8 flex items-center gap-4">
               <span
-                className={`size-12 shrink-0 rounded-full ${chosen && isNearWall(chosen.color.hex) ? 'border border-line' : ''} ${chosen ? '' : 'border border-dashed border-ink/40'}`}
+                className={`size-12 shrink-0 rounded-chip ${chosen && isNearWall(chosen.color.hex) ? 'border border-line' : ''} ${chosen ? '' : 'border border-dashed border-ink/40'}`}
                 style={{ backgroundColor: chosen?.color.hex ?? 'transparent' }}
                 aria-hidden="true"
               />
@@ -195,7 +194,7 @@ function Field({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="label-caps text-ink-soft">{label}</p>
+      <p className="meta text-ink-soft">{label}</p>
       <p className="font-display mt-1 text-3xl leading-none tabular-nums md:text-4xl">{value}</p>
     </div>
   )

@@ -34,14 +34,19 @@
   --color-wall-mid: #e2e2dc;
   --color-floor: #d6d6cf;
   --color-steel: #8a8a84;
+  --color-paper: #fbfbf8;
 
   /* Raios: pill (rounded-full) para ações, field para campos, card e sheet para superfícies */
+  --radius-tag: 3px;
+  --radius-chip: 0.375rem;
   --radius-field: 0.75rem;
   --radius-card: 1.25rem;
   --radius-sheet: 1.75rem;
 
   /* Elevação */
   --shadow-lift: 0 10px 20px -10px rgb(0 0 0 / 0.45);
+  --shadow-tag: 0 6px 14px -8px rgb(0 0 0 / 0.45);
+  --shadow-bevel: inset 0 -6px 0 rgb(0 0 0 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.08), inset 0 2px 0 rgb(255 255 255 / 0.5);
   --shadow-rise: 0 -18px 40px -24px rgb(0 0 0 / 0.28);
   --shadow-drawer: -30px 0 60px -30px rgb(0 0 0 / 0.4);
   --shadow-sheet: 0 -20px 60px -20px rgb(0 0 0 / 0.45);
@@ -56,57 +61,82 @@
 
 /* ---------- Componentes base (ver DESIGN.md) ---------- */
 
-/* Rótulo de seção acima dos títulos */
-@utility eyebrow {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
+/* Rótulo de dado (termos, campos, cabeçalhos pequenos), sem caixa alta */
+@utility meta {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-}
-/* Rótulo de dado (termos, campos, cabeçalhos pequenos) */
-@utility label-caps {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
 }
 
+/*
+ * Botões: formato de amostra de tinta (retângulo de canto curto, contorno cheio).
+ * Ao passar o mouse, uma segunda demão entra da esquerda com a borda irregular do pincel.
+ */
 @utility btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: calc(infinity * 1px);
-  border-width: 1px;
-  padding-inline: 1.5rem;
+  border-radius: var(--radius-chip);
+  border: 1.5px solid var(--color-ink);
+  padding-inline: 1.375rem;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   font-weight: 500;
-  transition-property: background-color, color, border-color, opacity;
-  transition-duration: var(--duration-paint);
-  transition-timing-function: var(--ease-paint);
+  letter-spacing: -0.005em;
+  transition:
+    background-color var(--duration-paint) var(--ease-paint),
+    color var(--duration-paint) var(--ease-paint),
+    translate var(--duration-quick) var(--ease-paint);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px -24px -2px -2px;
+    z-index: -1;
+    background: var(--btn-coat, var(--color-wall-deep));
+    mask:
+      var(--brush-edge) right / 24px 100% no-repeat,
+      linear-gradient(#000 0 0) left / calc(100% - 23px) 100% no-repeat;
+    translate: -100% 0;
+    transition: translate var(--duration-base) var(--ease-paint);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      translate: 0 0;
+    }
+  }
+  &:active::before {
+    translate: 0 0;
+  }
+  &:active {
+    translate: 0 1px;
+  }
 }
-/* Ação principal: tinta da cor escolhida */
+/* Ação principal: a cor escolhida, e a segunda demão um tom mais fundo */
 @utility btn-primary {
-  border-color: rgb(28 28 26 / 0.8);
   background-color: var(--color-accent);
   color: var(--color-accent-ink);
+  --btn-coat: color-mix(in oklab, var(--color-accent) 76%, var(--color-ink));
   &:disabled {
     cursor: not-allowed;
-    border-color: rgb(28 28 26 / 0.2);
+    border-color: rgb(28 28 26 / 0.25);
     background-color: transparent;
     color: var(--color-ink-soft);
+    translate: none;
+  }
+  &:disabled::before {
+    display: none;
   }
 }
-/* Ação secundária: contorno */
+/* Ação de apoio: parede com contorno de tinta */
 @utility btn-secondary {
-  border-color: rgb(28 28 26 / 0.25);
+  background-color: var(--color-wall);
   color: var(--color-ink);
-  &:hover {
-    border-color: rgb(28 28 26 / 0.65);
-  }
+  --btn-coat: var(--color-wall-deep);
 }
 /* Ação maior, para concluir um fluxo */
 @utility btn-lg {
@@ -114,19 +144,67 @@
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
 }
-/* Botão só com ícone: 48px, círculo com contorno */
+/* Botão só com ícone: quadrado de 48px, mesma demão */
 @utility btn-icon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   width: 3rem;
   height: 3rem;
   flex-shrink: 0;
   place-items: center;
-  border-radius: calc(infinity * 1px);
-  border: 1px solid rgb(28 28 26 / 0.25);
-  transition: border-color var(--duration-quick) var(--ease-paint);
-  &:hover {
-    border-color: rgb(28 28 26 / 0.65);
+  border-radius: var(--radius-chip);
+  border: 1.5px solid var(--color-ink);
+  background-color: var(--color-wall);
+  color: var(--color-ink);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px -14px -2px -2px;
+    z-index: -1;
+    background: var(--color-wall-deep);
+    mask:
+      var(--brush-edge) right / 14px 100% no-repeat,
+      linear-gradient(#000 0 0) left / calc(100% - 13px) 100% no-repeat;
+    translate: -100% 0;
+    transition: translate var(--duration-base) var(--ease-paint);
   }
+  @media (hover: hover) {
+    &:hover::before {
+      translate: 0 0;
+    }
+  }
+  &:active::before {
+    translate: 0 0;
+  }
+}
+/* Escolha (acabamento, tamanho, marca): amostra que fica preenchida de tinta quando marcada */
+@utility chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-chip);
+  border: 1.5px solid rgb(28 28 26 / 0.22);
+  padding-inline: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  transition:
+    background-color var(--duration-base) var(--ease-paint),
+    color var(--duration-base) var(--ease-paint),
+    border-color var(--duration-quick) var(--ease-paint);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-ink);
+    }
+  }
+}
+@utility chip-on {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-wall);
 }
 /* Campo de formulário */
 @utility field {
@@ -139,6 +217,8 @@
 }
 
 :root {
+  /* borda irregular de pincel, usada na segunda demão dos botões */
+  --brush-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0H14C18 3 11 7 16 11S22 17 15 21S9 28 17 32S23 40 13 44S10 51 18 54S16 59 12 60H0Z'/%3E%3C/svg%3E");
   --accent: #f68712;
   --accent-ink: #1c1c1a;
   --accent-text: #8a4409;

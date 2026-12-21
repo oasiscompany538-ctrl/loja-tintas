@@ -6,6 +6,8 @@ import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { BrandsSection } from './components/BrandsSection'
 import { Calculator } from './components/Calculator'
+import { CatalogSection } from './components/CatalogSection'
+import { coatings, tools } from './data/catalog'
 import { Faq, Footer, Services } from './components/Closing'
 import { CartDrawer } from './components/CartDrawer'
 import { useReducedMotion } from './hooks/useReducedMotion'
@@ -44,6 +46,45 @@ export default function App() {
       <main id="topo">
         <Hero />
         <BrandsSection />
+        <CatalogSection
+          id="revestimentos"
+          kind="revestimento"
+          tinted
+          title="Revestimentos: a parede com textura."
+          lead="Cimento queimado, texturas, marmorato e pedra natural. Toque numa placa para ver os tons e as embalagens."
+          items={coatings}
+          labels={{
+            group: 'Revestimentos',
+            prev: 'Revestimento anterior',
+            next: 'Próximo revestimento',
+            chips: 'Escolher revestimento pelo nome',
+            chosen: 'Revestimento escolhido',
+            open: (n) => `Ver tons de ${n.toLowerCase()}`,
+            item: (n) => `${n}: ver tons`,
+            dialogPrev: 'Revestimento anterior',
+            dialogNext: 'Próximo revestimento',
+            close: 'Fechar revestimento',
+          }}
+        />
+        <CatalogSection
+          id="ferramentas"
+          kind="ferramenta"
+          title="Ferramentas para pintar e acabar."
+          lead="Rolo, trincha, bandeja, fita e desempenadeira. A tinta nelas é a cor que você escolheu na cartela."
+          items={tools}
+          labels={{
+            group: 'Ferramentas',
+            prev: 'Ferramenta anterior',
+            next: 'Próxima ferramenta',
+            chips: 'Escolher ferramenta pelo nome',
+            chosen: 'Ferramenta escolhida',
+            open: (n) => `Ver medidas: ${n.toLowerCase()}`,
+            item: (n) => `${n}: ver medidas`,
+            dialogPrev: 'Ferramenta anterior',
+            dialogNext: 'Próxima ferramenta',
+            close: 'Fechar ferramenta',
+          }}
+        />
         <Calculator />
         <Services />
         <Faq />
