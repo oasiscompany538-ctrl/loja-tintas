@@ -16,7 +16,7 @@ peso 720, caixa baixa, entrelinha 0,9), texto em largura normal. Cantos quase re
 em tinta, botões com a segunda demão de pincel. Fita crepe com pontas rasgadas marca as emendas e as medidas.
 
 STORY: A tinta escorre e a pessoa entende que é loja de tinta. Desce, gira as latas sobre o esmalte preto, abre a
-cartela e escolhe a cor; vê revestimentos e ferramentas; mede a parede no laranja e vê a parede desenhada com a cor
+cartela e escolhe a cor; vê impermeabilizantes e ferramentas; mede a parede no laranja e vê a parede desenhada com a cor
 dela; manda o pedido pelo WhatsApp.
 
 FIRST VIEWPORT: Vídeo da tinta ocupando a tela; abaixo dos escorridos, centralizados, a logo, o título em Archivo

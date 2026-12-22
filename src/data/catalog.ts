@@ -1,5 +1,5 @@
 /**
- * Revestimentos e ferramentas. Nomes de tons, medidas de embalagem e preços são ILUSTRATIVOS:
+ * Impermeabilizantes e ferramentas. Nomes de tons, medidas de embalagem e preços são ILUSTRATIVOS:
  * troque pelos produtos e valores reais da loja.
  */
 
@@ -16,6 +16,8 @@ export interface Option {
   price: number
 }
 
+export type PackKind = 'balde' | 'lata' | 'caixa' | 'galao' | 'pote'
+
 export type ToolArt = 'rolo' | 'trincha' | 'pincel' | 'bandeja' | 'fita' | 'espatula'
 
 export interface CatalogItem {
@@ -26,9 +28,11 @@ export interface CatalogItem {
   /** nome do grupo de opções (Embalagem, Tamanho, Largura...) */
   optionLabel: string
   options: Option[]
-  /** revestimentos: tons e a textura em cinza que o site tinge */
+  /** tons do produto (impermeabilizantes) */
   tones?: Tone[]
-  texture?: string
+  /** impermeabilizantes: a embalagem desenhada e o nome curto do rótulo */
+  pack?: PackKind
+  short?: string
   /** ferramentas: o desenho */
   art?: ToolArt
 }
@@ -36,112 +40,95 @@ export interface CatalogItem {
 const tones = (prefix: string, list: Array<[string, string]>): Tone[] =>
   list.map(([name, hex], i) => ({ id: `${prefix}-${i + 1}`, name, hex }))
 
-export const coatings: CatalogItem[] = [
+export const sealants: CatalogItem[] = [
   {
-    id: 'cimento-queimado',
-    name: 'Cimento queimado',
-    note: 'Parede lisa com manchas suaves de cimento, aplicada com desempenadeira.',
-    texture: 'cimento-queimado',
-    tones: tones('cq', [
-      ['Cinza claro', '#d6d4cf'],
-      ['Cinza médio', '#b3b1ab'],
-      ['Grafite', '#7b7a76'],
-      ['Areia', '#d9cdb8'],
-      ['Gelo', '#e9e8e3'],
+    id: 'manta-liquida',
+    name: 'Manta líquida acrílica',
+    short: 'Manta líquida',
+    note: 'Para lajes e telhados que pegam sol e chuva. Forma uma película elástica que acompanha a dilatação da laje.',
+    pack: 'balde',
+    tones: tones('ml', [
+      ['Branco', '#f2f2ee'],
+      ['Cinza', '#a9aba7'],
+      ['Vermelho cerâmica', '#a5523a'],
     ]),
     optionLabel: 'Embalagem',
     options: [
-      { id: '5kg', label: 'Balde 5 kg', price: 119.9 },
-      { id: '25kg', label: 'Balde 25 kg', price: 429.9 },
+      { id: '4kg', label: 'Balde 4 kg', price: 109.9 },
+      { id: '18kg', label: 'Balde 18 kg', price: 389.9 },
     ],
   },
   {
-    id: 'textura-rustica',
-    name: 'Textura rústica',
-    note: 'Relevo granulado que disfarça imperfeições, para parede interna e externa.',
-    texture: 'textura-rustica',
-    tones: tones('tr', [
-      ['Branco', '#f1efe9'],
-      ['Palha', '#e6d9bd'],
-      ['Areia', '#d6c3a0'],
-      ['Concreto', '#bdbab2'],
-      ['Terracota', '#c98a6a'],
+    id: 'tinta-emborrachada',
+    name: 'Tinta emborrachada',
+    short: 'Emborrachada',
+    note: 'Para paredes externas que tomam chuva. Película elástica que cobre fissuras finas e deixa a parede lavável.',
+    pack: 'lata',
+    tones: tones('te', [
+      ['Branco', '#f2f2ee'],
+      ['Gelo', '#e6e4dc'],
+      ['Cinza claro', '#c9cac5'],
+      ['Areia', '#d8cbb2'],
     ]),
     optionLabel: 'Embalagem',
     options: [
-      { id: '15kg', label: 'Balde 15 kg', price: 89.9 },
-      { id: '25kg', label: 'Balde 25 kg', price: 139.9 },
+      { id: '3.6', label: 'Galão 3,6 L', price: 129.9 },
+      { id: '18', label: 'Lata 18 L', price: 469.9 },
     ],
   },
   {
-    id: 'grafiato',
-    name: 'Grafiato',
-    note: 'Riscos verticais feitos com a desempenadeira de plástico na massa ainda fresca.',
-    texture: 'grafiato',
-    tones: tones('gf', [
-      ['Branco', '#f3f2ee'],
-      ['Marfim', '#ece3cf'],
-      ['Cinza', '#c4c3bd'],
-      ['Ocre', '#d9b46e'],
-      ['Verde sálvia', '#a9b39a'],
-    ]),
+    id: 'argamassa-polimerica',
+    name: 'Argamassa polimérica',
+    short: 'Argamassa polimérica',
+    note: 'Para banheiros, cozinhas, caixas d’água e piscinas. Pó e resina misturados na hora, aplicados com trincha em demãos cruzadas.',
+    pack: 'caixa',
+    tones: tones('ap', [['Cinza cimento', '#9c9d99']]),
     optionLabel: 'Embalagem',
     options: [
-      { id: '15kg', label: 'Balde 15 kg', price: 94.9 },
-      { id: '25kg', label: 'Balde 25 kg', price: 149.9 },
+      { id: '4kg', label: 'Caixa 4 kg', price: 59.9 },
+      { id: '18kg', label: 'Caixa 18 kg', price: 189.9 },
     ],
   },
   {
-    id: 'marmorato',
-    name: 'Marmorato',
-    note: 'Efeito de mármore polido, liso ao toque, com veios aparentes.',
-    texture: 'marmorato',
-    tones: tones('mm', [
-      ['Carrara', '#f2f1ed'],
-      ['Travertino', '#e6dac4'],
-      ['Grafite', '#8d8c88'],
-      ['Verde', '#a7b7a5'],
-      ['Rosado', '#e3c7bb'],
-    ]),
+    id: 'hidrorrepelente',
+    name: 'Hidrorrepelente de silicone',
+    short: 'Hidrorrepelente',
+    note: 'Para tijolo à vista, pedra e concreto aparente. Não muda a aparência: a água bate e escorre.',
+    pack: 'galao',
+    tones: tones('hr', [['Incolor', '#dfe6e6']]),
     optionLabel: 'Embalagem',
     options: [
-      { id: '5kg', label: 'Balde 5 kg', price: 159.9 },
-      { id: '25kg', label: 'Balde 25 kg', price: 589.9 },
+      { id: '1l', label: 'Frasco 1 L', price: 39.9 },
+      { id: '5l', label: 'Galão 5 L', price: 159.9 },
     ],
   },
   {
-    id: 'pedra-filete',
-    name: 'Pedra em filete',
-    note: 'Tiras de pedra natural assentadas em fileiras, para fachada e parede de destaque.',
-    texture: 'pedra-filete',
-    tones: tones('pf', [
-      ['Cinza', '#b9b6ae'],
-      ['Ferrugem', '#c49a74'],
-      ['Areia', '#d8c7a4'],
-      ['Grafite', '#86837d'],
-      ['Mista', '#c3ad92'],
-    ]),
-    optionLabel: 'Quantidade',
+    id: 'emulsao-asfaltica',
+    name: 'Emulsão asfáltica',
+    short: 'Emulsão asfáltica',
+    note: 'Para fundações, baldrames e muros de arrimo, onde a parede fica enterrada. Aplicada a frio, sem chama.',
+    pack: 'lata',
+    tones: tones('ea', [['Preto', '#232321']]),
+    optionLabel: 'Embalagem',
     options: [
-      { id: '1m2', label: 'Caixa 1 m²', price: 109.9 },
-      { id: '5m2', label: '5 caixas (5 m²)', price: 519.9 },
+      { id: '3.6', label: 'Galão 3,6 L', price: 69.9 },
+      { id: '18', label: 'Lata 18 L', price: 249.9 },
     ],
   },
   {
-    id: 'sao-tome',
-    name: 'Pedra São Tomé',
-    note: 'Placas irregulares de pedra natural, para piso, borda de piscina e parede.',
-    texture: 'sao-tome',
+    id: 'selante-trincas',
+    name: 'Selante acrílico para trincas',
+    short: 'Selante de trincas',
+    note: 'Para trincas e fissuras antes de pintar. Fica flexível depois de seco e aceita tinta por cima.',
+    pack: 'pote',
     tones: tones('st', [
-      ['Amarela', '#e3cf99'],
-      ['Branca', '#ece7da'],
-      ['Rosa', '#e4c3ae'],
-      ['Mista', '#dcc8a3'],
+      ['Branco', '#f2f2ee'],
+      ['Cinza', '#b4b5b0'],
     ]),
-    optionLabel: 'Quantidade',
+    optionLabel: 'Embalagem',
     options: [
-      { id: '1m2', label: '1 m²', price: 79.9 },
-      { id: '10m2', label: '10 m²', price: 749.9 },
+      { id: '1kg', label: 'Pote 1 kg', price: 34.9 },
+      { id: '2.5kg', label: 'Balde 2,5 kg', price: 74.9 },
     ],
   },
 ]

@@ -14,7 +14,7 @@ npm run build    # gera dist/ para publicar em qualquer hospedagem estática
 | --- | --- |
 | `src/data/config.ts` | nome da loja, **número do WhatsApp**, desconto no PIX, parcelas, endereço, CNPJ e os campos `[PREENCHER]` |
 | `src/data/brands.ts` | marcas, preço base por lata (3,6 L e 18 L), acabamentos e as cartelas de 10 cores (nomes e códigos ilustrativos) |
-| `src/data/catalog.ts` | revestimentos (tons, embalagens) e ferramentas (medidas), com preços ilustrativos |
+| `src/data/catalog.ts` | impermeabilizantes (tons, embalagens) e ferramentas (medidas), com preços ilustrativos |
 | `src/data/content.ts` | perguntas frequentes |
 
 Todo preço parte de um único valor base: o PIX e o parcelado são calculados em `src/lib/price.ts`.
@@ -34,10 +34,11 @@ Se o aparelho bloquear a reprodução automática (modo de economia), aparece o 
 
 `public/media/hero.webp` e `hero-mobile.webp` são a imagem parada mostrada com "reduzir movimento" ativado.
 
-## Revestimentos e ferramentas
+## Impermeabilizantes e ferramentas
 
-As placas de revestimento são texturas em cinza geradas por `scripts/texturas.py` e tingidas no site pelo tom
-escolhido. As ferramentas são desenhos em SVG (`src/components/ToolArt.tsx`). Troque nomes, tons e preços em
+Os impermeabilizantes são embalagens desenhadas em SVG, sem marca (`src/components/PackArt.tsx`: balde, lata,
+caixa, galão ou pote), com o tom escolhido na tampa e no rótulo. As ferramentas são desenhos em SVG
+(`src/components/ToolArt.tsx`). Troque nomes, tons e preços em
 `src/data/catalog.ts`.
 
 ## Logo

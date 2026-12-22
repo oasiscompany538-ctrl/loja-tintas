@@ -12,7 +12,7 @@ Tintas fixas:
 
 | Token | Hex | Uso |
 |---|---|---|
-| `cal` / `cal-deep` | #eeeeea / #e3e3dd | Parede caiada: topo, revestimentos, entrega, dúvidas, mini telas |
+| `cal` / `cal-deep` | #eeeeea / #e3e3dd | Parede caiada: topo, impermeabilizantes, entrega, dúvidas, mini telas |
 | `esmalte` | #1a1a18 | Esmalte preto: tintas, ferramentas, rodapé; texto sobre cal e laranja |
 | `laranja` (= `brand`) | #f68712 | Laranja da logo: a calculadora inteira |
 | `fita` / `fita-deep` | #dccb9a / #c9b57f | Fita crepe: emendas, medidas da calculadora, campos [PREENCHER] |
@@ -24,7 +24,7 @@ Tintas fixas:
 define `--ground`, `--fg`, `--fg-soft`, `--edge` e redeclara os papéis `wall`, `wall-deep`,
 `ink`, `ink-soft` e `line`. Por isso `text-ink`, `border-line`, `chip-on` e os botões
 se viram sozinhos no preto e no laranja. Ordem na página: cal (topo), esmalte (tintas), cal
-(revestimentos), esmalte (ferramentas), laranja (calculadora), cal (entrega e dúvidas), esmalte (rodapé).
+(impermeabilizantes), esmalte (ferramentas), laranja (calculadora), cal (entrega e dúvidas), esmalte (rodapé).
 
 **Cor escolhida:** `accent`, `accent-ink` e `accent-text` mudam com a cor que a pessoa
 escolhe (`state/store.tsx`, com transição). A ação principal usa `--primary`: a cor escolhida no
@@ -80,11 +80,12 @@ escolhida; no secundário e nos ícones, `wall-deep` da demão em que estão. É
 
 ## Carrossel 3D e mini tela
 
-`Carousel3D` recebe qualquer lista (latas, placas, ferramentas) e `Sheet` é a mini tela comum.
-Três seções usam os dois: Tintas (`BrandsSection` + `ColorDialog`), Revestimentos e Ferramentas
-(`CatalogSection`, dados em `src/data/catalog.ts`). As placas de revestimento são texturas em cinza
-(`public/media/revestimentos/`) tingidas pelo tom com `mix-blend-mode: multiply`; as ferramentas
-são SVG (`ToolArt`) e a tinta nelas usa a cor escolhida na cartela.
+`Carousel3D` recebe qualquer lista (latas, embalagens, ferramentas) e `Sheet` é a mini tela comum.
+Três seções usam os dois: Tintas (`BrandsSection` + `ColorDialog`), Impermeabilizantes e Ferramentas
+(`CatalogSection`, dados em `src/data/catalog.ts`). Os impermeabilizantes são embalagens em SVG
+(`PackArt`: balde, lata, caixa, galão ou pote) sem marca, com rótulo em `esmalte`, o nome em Archivo
+estreita, "impermeabilizante" em `laranja`, a faixa do tom escolhido e gotas d'água paradas no rótulo;
+o tom também pinta a tampa. As ferramentas são SVG (`ToolArt`) e a tinta nelas usa a cor escolhida.
 
 Regras: alvo de toque de no mínimo 44px; foco visível com contorno `ink`; com movimento reduzido,
 transições ficam instantâneas e o topo mostra a imagem parada.

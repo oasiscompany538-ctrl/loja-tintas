@@ -7,15 +7,15 @@ import { prefersReducedMotion } from '../hooks/useReducedMotion'
 import { useStore } from '../state/store'
 import { Carousel3D, type CarouselLabels } from './Carousel3D'
 import { Choice } from './Choice'
-import { MaterialBoard } from './MaterialBoard'
+import { PackArt } from './PackArt'
 import { SectionHead } from './SectionHead'
 import { Tape } from './Tape'
 import { Sheet } from './Sheet'
 import { ToolArt } from './ToolArt'
 
-type Kind = 'revestimento' | 'ferramenta'
+type Kind = 'impermeabilizante' | 'ferramenta'
 
-/** Seção de carrossel para revestimentos e ferramentas, com a mini tela de opções. */
+/** Seção de carrossel para impermeabilizantes e ferramentas, com a mini tela de opções. */
 export function CatalogSection({
   id,
   kind,
@@ -43,7 +43,7 @@ export function CatalogSection({
   const optionOf = (it: CatalogItem) => it.options.find((o) => o.id === option[it.id]) ?? it.options[0]
 
   const visual = (it: CatalogItem, size: 'ring' | 'thumb' | 'large') => {
-    if (it.texture && it.tones) return <MaterialBoard item={it} tone={toneOf(it)!} className={size === 'thumb' ? 'h-12 w-auto' : 'w-full'} />
+    if (it.pack && it.tones) return <PackArt item={it} tone={toneOf(it)!} className={size === 'thumb' ? 'h-12 w-12' : 'block h-auto w-full'} />
     return <ToolArt art={it.art!} className={size === 'thumb' ? 'h-12 w-12' : 'block h-auto w-full'} />
   }
 
@@ -59,8 +59,8 @@ export function CatalogSection({
         onIndex={setIndex}
         onOpen={() => setOpen(true)}
         labels={labels}
-        swatch={kind === 'revestimento' ? (it) => toneOf(it)!.hex : undefined}
-        itemClassName={kind === 'revestimento' ? 'w-[140px] sm:w-[190px] md:w-[262px]' : 'w-[168px] sm:w-[220px] md:w-[300px]'}
+        swatch={kind === 'impermeabilizante' ? (it) => toneOf(it)!.hex : undefined}
+        itemClassName={kind === 'impermeabilizante' ? 'w-[160px] sm:w-[210px] md:w-[280px]' : 'w-[168px] sm:w-[220px] md:w-[300px]'}
         stageClassName="h-[330px] sm:h-[420px] md:h-[500px]"
         renderItem={(it) => (
           <span className="block">
@@ -184,8 +184,8 @@ function CatalogSheet({
     >
       <div className="grid gap-8 md:grid-cols-12">
         <div className="md:col-span-7">
-          <div className={`grid place-items-center rounded-card px-6 py-8 ${kind === 'revestimento' ? 'bg-wall-deep' : 'bg-wall-deep/70'}`}>
-            <div className={kind === 'revestimento' ? 'w-[min(62%,300px)]' : 'w-[min(70%,320px)]'}>{visual(item, 'large')}</div>
+          <div className={`grid place-items-center rounded-card px-6 py-8 bg-wall-deep/70`}>
+            <div className="w-[min(70%,320px)]">{visual(item, 'large')}</div>
           </div>
 
           {item.tones && tone && (
@@ -219,7 +219,7 @@ function CatalogSheet({
                           isNearWall(t.hex) ? 'ring-1 ring-line' : ''
                         } ${on ? 'ring-2 ring-ink ring-offset-2 ring-offset-wall' : ''}`}
                       >
-                        <MaterialBoard item={item} tone={t} className="aspect-square rounded-none" />
+                        <span className="block aspect-square" style={{ backgroundColor: t.hex }} />
                       </span>
                       <span className="mt-1.5 hidden text-sm leading-tight sm:block">{t.name}</span>
                     </button>

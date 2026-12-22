@@ -26,7 +26,7 @@ export interface CarouselLabels {
 /**
  * Carrossel em anel 3D: os itens giram em volta de um eixo vertical,
  * os do fundo ficam menores, mais altos e mais escuros; o da frente é o escolhido.
- * Serve para latas, placas de revestimento e ferramentas.
+ * Serve para latas, embalagens de impermeabilizante e ferramentas.
  */
 export function Carousel3D<T extends { id: string; name: string }>({
   items,

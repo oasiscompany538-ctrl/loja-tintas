@@ -7,7 +7,7 @@ import { Hero } from './components/Hero'
 import { BrandsSection } from './components/BrandsSection'
 import { Calculator } from './components/Calculator'
 import { CatalogSection } from './components/CatalogSection'
-import { coatings, tools } from './data/catalog'
+import { sealants, tools } from './data/catalog'
 import { Faq, Footer, Services } from './components/Closing'
 import { CartDrawer } from './components/CartDrawer'
 import { useReducedMotion } from './hooks/useReducedMotion'
@@ -47,22 +47,22 @@ export default function App() {
         <Hero />
         <BrandsSection />
         <CatalogSection
-          id="revestimentos"
-          kind="revestimento"
-          title="Revestimentos: a parede com textura."
-          lead="Cimento queimado, texturas, marmorato e pedra natural. Toque numa placa para ver os tons e as embalagens."
-          items={coatings}
+          id="impermeabilizantes"
+          kind="impermeabilizante"
+          title="Impermeabilizantes: a água fica do lado de fora."
+          lead="Laje, parede externa, banheiro, fundação e tijolo à vista. Toque numa embalagem para ver os tons e os tamanhos."
+          items={sealants}
           labels={{
-            group: 'Revestimentos',
-            prev: 'Revestimento anterior',
-            next: 'Próximo revestimento',
-            chips: 'Escolher revestimento pelo nome',
-            chosen: 'Revestimento escolhido',
-            open: (n) => `Ver tons de ${n.toLowerCase()}`,
+            group: 'Impermeabilizantes',
+            prev: 'Impermeabilizante anterior',
+            next: 'Próximo impermeabilizante',
+            chips: 'Escolher impermeabilizante pelo nome',
+            chosen: 'Impermeabilizante escolhido',
+            open: (n) => `Ver tons: ${n.toLowerCase()}`,
             item: (n) => `${n}: ver tons`,
-            dialogPrev: 'Revestimento anterior',
-            dialogNext: 'Próximo revestimento',
-            close: 'Fechar revestimento',
+            dialogPrev: 'Impermeabilizante anterior',
+            dialogNext: 'Próximo impermeabilizante',
+            close: 'Fechar impermeabilizante',
           }}
         />
         <CatalogSection

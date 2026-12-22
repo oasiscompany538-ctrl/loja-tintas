@@ -1,7 +1,7 @@
 # Legacy Tintas: produto
 
 ## O que é
-Site de uma loja de tintas. A pessoa escolhe a marca, a cor e o acabamento, vê revestimentos e ferramentas,
+Site de uma loja de tintas. A pessoa escolhe a marca, a cor e o acabamento, vê impermeabilizantes e ferramentas,
 calcula quanto de tinta a parede pede e fecha o pedido numa conversa de WhatsApp. Sem cadastro, sem back-end.
 
 ## Quem usa
